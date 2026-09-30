@@ -240,13 +240,34 @@
       margin-bottom: 15px;
     }
     .btn-submit {
-      padding: 10px 25px;
+      padding: 10px 20px;
       background-color: #3498db;
       color: white;
       border: none;
       border-radius: 6px;
       font-size: 16px;
       cursor: pointer;
+    }
+    .btn-hint {
+      padding: 10px 15px;
+      background-color: #f1c40f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 5px;
+      font-weight: bold;
+    }
+    .btn-hint:hover {
+      background-color: #f39c12;
+    }
+    .hint-box {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #e67e22;
+      display: none;
     }
     .result-message {
       margin-top: 15px;
@@ -294,7 +315,6 @@
 </div>
 
 <script>
-  // 전달해주신 게시 주소가 적용되었습니다.
   const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?output=csv";
 
   let dictionaryData = [];
@@ -346,6 +366,29 @@
         if (eng) {
           result.push({ eng: eng, kor: korArray });
         }
+      }
+    }
+    return result;
+  }
+
+  // 한글 단어에서 초성을 추출해주는 함수
+  function getChosung(str) {
+    const CHOSUNG_LIST = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 
+      'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 
+      'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+    let result = "";
+
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i) - 44032;
+      // 한글 음절 범위 내에 있는 경우 초성 추출
+      if (code >= 0 && code <= 11172) {
+        const chosungIndex = Math.floor(code / 588);
+        result += CHOSUNG_LIST[chosungIndex];
+      } else {
+        // 공백이나 기호, 영문 등은 그대로 유지
+        result += str[i];
       }
     }
     return result;
@@ -566,6 +609,7 @@
     }
 
     const currentWord = currentQuizList[currentQuizIndex];
+    const chosung = getChosung(currentWord.korean);
 
     container.innerHTML = `
       <p style="margin-bottom:10px; color:#888;">문제 ${currentQuizIndex + 1} / ${currentQuizList.length}</p>
@@ -575,12 +619,21 @@
           <input type="text" id="answer-input" class="test-input" placeholder="한글 뜻을 입력하세요" required autocomplete="off" autofocus>
           <br>
           <button type="submit" class="btn-submit">확인</button>
+          <button type="button" class="btn-hint" onclick="showHint()">💡 힌트</button>
         </form>
+        <div id="hint-box" class="hint-box">초성 힌트: ${chosung}</div>
         <div id="result-msg" class="result-message"></div>
       </div>
     `;
     
     document.getElementById('answer-input').focus();
+  }
+
+  function showHint() {
+    const hintBox = document.getElementById('hint-box');
+    if (hintBox) {
+      hintBox.style.display = 'block';
+    }
   }
 
   function checkAnswer(e, wordId, correctAnswer) {
