@@ -2,1110 +2,946 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vocabulary</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나만의 단어장</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 600px;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+    .sync-status {
+      text-align: right;
+      font-size: 12px;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .nav-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: #e0e0e0;
+      color: #555;
+      transition: 0.3s;
+    }
+    .nav-buttons button.active {
+      background-color: #3498db;
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
 
-:root {
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --text: #20232b;
-  --muted: #8b909b;
-  --line: #e9ebef;
-  --primary: #6558e8;
-  --primary-light: #f0efff;
-  --danger: #e35d6a;
-  --green: #2d9d78;
-  --radius: 18px;
-}
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+    .input-wrapper input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
 
-* { box-sizing: border-box; }
+    .recommend-box {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #3498db;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      max-height: 180px;
+      overflow-y: auto;
+      z-index: 100;
+      list-style: none;
+      display: none;
+      margin-top: 4px;
+    }
+    .recommend-box li {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      border-bottom: 1px solid #eee;
+    }
+    .recommend-box li:last-child {
+      border-bottom: none;
+    }
+    .recommend-box li:hover {
+      background-color: #ebf5fb;
+      color: #2980b9;
+      font-weight: bold;
+    }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', 'Noto Sans KR', sans-serif;
-}
+    .btn-group-form {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-submit-form {
+      flex: 1;
+      padding: 12px;
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-submit-form:hover {
+      background-color: #27ae60;
+    }
+    .btn-cancel-edit {
+      padding: 12px;
+      background-color: #95a5a6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+    }
+    .btn-cancel-edit:hover {
+      background-color: #7f8c8d;
+    }
 
-button, input {
-  font: inherit;
-}
+    .import-section {
+      margin-top: 18px;
+      padding: 14px;
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+    }
+    .btn-import {
+      width: 100%;
+      padding: 11px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-import:hover {
+      background-color: #2980b9;
+    }
+    .btn-import:disabled {
+      background-color: #95a5a6;
+      cursor: wait;
+    }
+    .import-description {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7f8c8d;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .import-status {
+      margin-top: 8px;
+      font-size: 13px;
+      text-align: center;
+      color: #2980b9;
+      min-height: 18px;
+    }
 
-button { cursor: pointer; }
+    .word-list {
+      list-style: none;
+      margin-top: 20px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #f9f9f9;
+      border-bottom: 1px solid #eee;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .word-info {
+      font-size: 15px;
+    }
+    .word-info .eng {
+      font-weight: bold;
+      color: #2c3e50;
+      margin-right: 8px;
+    }
+    .word-info .kor {
+      color: #7f8c8d;
+    }
+    .stats-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #2980b9;
+      background-color: #ebf5fb;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+    }
+    .btn-edit {
+      background-color: #f39c12;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-edit:hover {
+      background-color: #d68910;
+    }
+    .btn-delete {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-delete:hover {
+      background-color: #c0392b;
+    }
 
-.app {
-  width: min(100% - 32px, 760px);
-  margin: 42px auto;
-}
-
-header {
-  margin-bottom: 28px;
-}
-
-.eyebrow {
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  margin-bottom: 8px;
-}
-
-h1 {
-  font-size: 30px;
-  margin: 0;
-  letter-spacing: -1px;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 8px;
-}
-
-.tabs {
-  display: flex;
-  gap: 8px;
-  padding: 5px;
-  background: #eaeaf0;
-  border-radius: 13px;
-  margin-bottom: 18px;
-}
-
-.tab {
-  flex: 1;
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  color: #777b87;
-  background: transparent;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.tab.active {
-  color: var(--primary);
-  background: white;
-  box-shadow: 0 2px 8px #20232b0c;
-}
-
-.panel {
-  display: none;
-}
-
-.panel.active { display: block; }
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 22px;
-  margin-bottom: 15px;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 800;
-  margin-bottom: 16px;
-}
-
-.field-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: #737987;
-  margin: 14px 0 7px;
-}
-
-input[type="text"] {
-  width: 100%;
-  border: 1px solid var(--line);
-  background: #fafbfc;
-  border-radius: 11px;
-  padding: 13px 14px;
-  outline: none;
-  color: var(--text);
-  font-size: 14px;
-}
-
-input:focus {
-  border-color: var(--primary);
-  background: white;
-}
-
-.primary-btn {
-  width: 100%;
-  padding: 14px;
-  border: 0;
-  border-radius: 11px;
-  color: white;
-  background: var(--primary);
-  font-weight: 800;
-  margin-top: 16px;
-}
-
-.primary-btn:active { opacity: .85; }
-
-.secondary-btn {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: white;
-  padding: 10px 13px;
-  color: #555b68;
-  font-weight: 700;
-  font-size: 12px;
-}
-
-.danger-btn {
-  color: var(--danger);
-  border-color: #f3dadd;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 13px;
-}
-
-.word-count {
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.word-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.word-item {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.word-main { min-width: 0; }
-
-.word-en {
-  font-weight: 800;
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-
-.word-ko {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 4px;
-  overflow-wrap: anywhere;
-}
-
-.word-stats {
-  color: #a0a4ad;
-  font-size: 11px;
-  margin-top: 5px;
-}
-
-.word-actions {
-  display: flex;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.word-actions button {
-  border: 1px solid var(--line);
-  background: white;
-  color: #777b87;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.empty {
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  padding: 35px 10px;
-}
-
-.hint {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-top: 9px;
-}
-
-.import-area {
-  border: 1px dashed #c9c5f8;
-  background: #f8f7ff;
-  padding: 18px;
-  border-radius: 13px;
-}
-
-.import-area p {
-  font-size: 12px;
-  color: #777b87;
-  line-height: 1.65;
-  margin: 7px 0 12px;
-}
-
-.file-label {
-  display: inline-block;
-  background: var(--primary);
-  color: white;
-  padding: 11px 15px;
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-#csvFile { display: none; }
-
-.notice {
-  font-size: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  margin-top: 12px;
-  line-height: 1.6;
-  display: none;
-}
-
-.notice.show { display: block; }
-.notice.success { background: #effaf5; color: #27815f; }
-.notice.error { background: #fff1f1; color: #c44d58; }
-
-.quiz-question {
-  text-align: center;
-  padding: 28px 10px;
-}
-
-.quiz-number {
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 18px;
-}
-
-.quiz-word {
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  overflow-wrap: anywhere;
-}
-
-.quiz-hint {
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 15px;
-  margin-top: 16px;
-  min-height: 22px;
-}
-
-.quiz-answer {
-  margin-top: 20px;
-}
-
-.quiz-result {
-  text-align: center;
-  padding: 25px 10px;
-}
-
-.result-number {
-  font-size: 34px;
-  font-weight: 800;
-  color: var(--primary);
-  margin: 10px 0;
-}
-
-.quiz-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.quiz-actions button { flex: 1; }
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  margin-bottom: 15px;
-}
-
-.stat-box {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 14px 8px;
-  text-align: center;
-}
-
-.stat-value {
-  font-size: 21px;
-  font-weight: 800;
-}
-
-.stat-label {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 5px;
-}
-
-.suggestion-box {
-  display: none;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: white;
-  margin-top: 5px;
-  max-height: 180px;
-  overflow-y: auto;
-}
-
-.suggestion {
-  padding: 10px 12px;
-  font-size: 13px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--line);
-}
-
-.suggestion:last-child { border-bottom: 0; }
-.suggestion:hover { background: var(--primary-light); }
-
-@media (max-width: 500px) {
-  .app { margin: 25px auto; }
-  h1 { font-size: 26px; }
-  .card { padding: 17px; }
-  .word-item { padding: 13px; }
-}
-</style>
+    .test-box {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .quiz-card {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+    .quiz-word {
+      font-size: 32px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 15px;
+    }
+    .test-input {
+      width: 80%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .btn-submit {
+      padding: 10px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-hint {
+      padding: 10px 15px;
+      background-color: #f1c40f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 5px;
+      font-weight: bold;
+    }
+    .btn-hint:hover {
+      background-color: #f39c12;
+    }
+    .hint-box {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #e67e22;
+      display: none;
+    }
+    .result-message {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .correct { color: #2ecc71; }
+    .wrong { color: #e74c3c; }
+  </style>
 </head>
-
 <body>
-<div class="app">
 
-  <header>
-    <div class="eyebrow">MY STUDY SPACE</div>
-    <h1>Vocabulary</h1>
-    <div class="subtitle">나만의 단어장</div>
-  </header>
+<div class="container">
+  <h1>나만의 단어장</h1>
+  <div id="sync-status" class="sync-status">사전 연결 확인 중...</div>
 
-  <div class="tabs">
-    <button class="tab active" data-tab="manage">단어 관리</button>
-    <button class="tab" data-tab="quiz">시험 보기</button>
+  <div class="nav-buttons">
+    <button id="tab-manage-btn" class="active" onclick="switchTab('manage')">단어 관리</button>
+    <button id="tab-test-btn" onclick="switchTab('test')">시험 보기</button>
   </div>
 
-  <!-- 단어 관리 -->
-  <section class="panel active" id="manage">
-
-    <div class="card">
-      <div class="card-title" id="formTitle">새 단어 추가</div>
-
-      <label class="field-label" for="englishInput">영어 단어</label>
-      <input id="englishInput" type="text" placeholder="예: accumulate" autocomplete="off">
-
-      <label class="field-label" for="koreanInput">한국어 뜻</label>
-      <input id="koreanInput" type="text" placeholder="뜻을 입력하거나 자동 검색">
-
-      <div id="suggestions" class="suggestion-box"></div>
-
-      <button class="primary-btn" id="saveWordBtn">단어 추가하기</button>
-      <button class="secondary-btn" id="cancelEditBtn" style="display:none;width:100%;margin-top:8px;">수정 취소</button>
-      <div class="hint">영어 단어를 입력하면 사전에서 뜻을 찾아볼 수 있어.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">여러 단어 한 번에 추가</div>
-
-      <div class="import-area">
-        <strong style="font-size:14px;">CSV 파일 가져오기</strong>
-        <p>
-          Google Sheets의 MyWords 탭에 단어를 붙여넣고<br>
-          파일 → 다운로드 → 쉼표로 구분된 값(.csv)을 선택해.<br>
-          다운로드한 파일을 여기서 불러오면 돼.
-        </p>
-
-        <label class="file-label" for="csvFile">CSV 파일 선택하기</label>
-        <input type="file" id="csvFile" accept=".csv,text/csv">
-        <div id="importNotice" class="notice"></div>
-      </div>
-
-      <div class="hint">
-        영어 단어와 한국어 뜻 두 열만 있어도 가져올 수 있어.
-        시험 기록 열이 비어 있다면 자동으로 0으로 처리해.
-        이미 등록된 단어는 건너뛰고 기존 기록은 유지해.
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="word-count" id="wordCount">총 0개</div>
-      <div style="display:flex;gap:7px;">
-        <button class="secondary-btn" id="exportBtn">CSV 내보내기</button>
-      </div>
-    </div>
-
-    <div class="word-list" id="wordList"></div>
-  </section>
-
-  <!-- 시험 보기 -->
-  <section class="panel" id="quiz">
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-value" id="totalStat">0</div>
-        <div class="stat-label">등록 단어</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-value" id="testedStat">0</div>
-        <div class="stat-label">누적 응시</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-value" id="accuracyStat">0%</div>
-        <div class="stat-label">정답률</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">랜덤 단어 시험</div>
-
-      <div id="quizStart">
-        <p style="font-size:13px;color:var(--muted);line-height:1.7;">
-          등록된 단어 중 무작위로 출제해.<br>
-          영어 단어를 보고 한국어 뜻을 입력하면 돼.
-        </p>
-        <button class="primary-btn" id="startQuizBtn">시험 시작하기</button>
-      </div>
-
-      <div id="quizPlaying" style="display:none;">
-        <div class="quiz-question">
-          <div class="quiz-number" id="quizNumber"></div>
-          <div class="quiz-word" id="quizWord"></div>
-          <div class="quiz-hint" id="quizHint"></div>
+  <div id="tab-manage" class="tab-content active">
+    <form id="word-form" onsubmit="handleFormSubmit(event)">
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="text" id="eng-input" placeholder="영어 단어 (예: accumulate)" required autocomplete="off" oninput="searchDictMeaning(this.value)">
         </div>
-
-        <input type="text" id="quizInput" class="quiz-answer" placeholder="한국어 뜻 입력" autocomplete="off">
-
-        <div class="quiz-actions">
-          <button class="secondary-btn" id="hintBtn">초성 힌트</button>
-          <button class="primary-btn" id="checkBtn" style="margin:0;">정답 확인</button>
+        <div class="input-wrapper">
+          <input type="text" id="kor-input" placeholder="한글 뜻 (사과, 모으다 등)" required autocomplete="off">
+          <ul id="recommend-box" class="recommend-box"></ul>
         </div>
-
-        <div id="answerFeedback" class="notice"></div>
-        <button class="primary-btn" id="nextBtn" style="display:none;">다음 문제</button>
       </div>
-
-      <div id="quizFinished" class="quiz-result" style="display:none;">
-        <div style="font-weight:800;">시험 완료!</div>
-        <div class="result-number" id="finalScore"></div>
-        <div id="finalMessage" style="font-size:13px;color:var(--muted);"></div>
-        <button class="primary-btn" id="restartQuizBtn">다시 시험 보기</button>
+      <div class="btn-group-form">
+        <button type="submit" id="btn-submit-form" class="btn-submit-form">단어 추가하기</button>
+        <button type="button" id="btn-cancel-edit" class="btn-cancel-edit" onclick="cancelEdit()">취소</button>
       </div>
+    </form>
+
+    <div class="import-section">
+      <button type="button" id="btn-import" class="btn-import" onclick="importWordsFromSheet()">
+        ↓ 새 단어 불러오기
+      </button>
+      <p class="import-description">
+        스프레드시트에 입력한 새 단어를 단어장에 추가합니다.
+      </p>
+      <p id="import-status" class="import-status"></p>
     </div>
-  </section>
 
+    <ul id="word-list" class="word-list"></ul>
+  </div>
+
+  <div id="tab-test" class="tab-content">
+    <div id="test-container" class="test-box"></div>
+  </div>
 </div>
 
 <script>
-const STORAGE_KEY = "myWords";
+  // 사전 추천용 스프레드시트
+  const GOOGLE_SHEET_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?output=csv";
 
-const DICTIONARY_CSV_URL =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?output=csv";
+  // MyWords 시트: 새 단어를 가져오는 용도
+  const MYWORDS_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?gid=97182569&single=true&output=csv";
 
-let words = loadWords();
-let dictionary = [];
-let editingId = null;
+  let dictionaryData = [];
 
-let quizWords = [];
-let quizIndex = 0;
-let quizCorrect = 0;
-let currentAnswered = false;
+  let words = (JSON.parse(localStorage.getItem('myWords')) || []).map(item => ({
+    ...item,
+    testedCount: Number(item.testedCount) || 0,
+    correctCount: Number(item.correctCount) || 0
+  }));
 
-const $ = id => document.getElementById(id);
+  let editingId = null;
+  let currentQuizList = [];
+  let currentQuizIndex = 0;
 
-function makeId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return "word_" + Date.now() + "_" + Math.random().toString(36).slice(2);
-}
-
-function normalizeWord(word) {
-  return {
-    id: word.id || makeId(),
-    english: String(word.english || "").trim(),
-    korean: String(word.korean || "").trim(),
-    testedCount: Number(word.testedCount) || 0,
-    correctCount: Number(word.correctCount) || 0
-  };
-}
-
-function loadWords() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(saved) ? saved.map(normalizeWord) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveWords() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-  renderWords();
-  updateStats();
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-function showNotice(element, message, type) {
-  element.textContent = message;
-  element.className = "notice show " + type;
-}
-
-function renderWords() {
-  $("wordCount").textContent = `총 ${words.length}개`;
-
-  const list = $("wordList");
-
-  if (!words.length) {
-    list.innerHTML = '<div class="empty">아직 등록된 단어가 없어.</div>';
-    return;
-  }
-
-  list.innerHTML = words.map(word => `
-    <div class="word-item">
-      <div class="word-main">
-        <div class="word-en">${escapeHtml(word.english)}</div>
-        <div class="word-ko">${escapeHtml(word.korean)}</div>
-        <div class="word-stats">
-          시험 ${word.testedCount}회 · 정답 ${word.correctCount}회
-        </div>
-      </div>
-      <div class="word-actions">
-        <button data-action="edit" data-id="${escapeHtml(word.id)}">수정</button>
-        <button data-action="delete" data-id="${escapeHtml(word.id)}">삭제</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-function updateStats() {
-  const tested = words.reduce((sum, word) => sum + word.testedCount, 0);
-  const correct = words.reduce((sum, word) => sum + word.correctCount, 0);
-  const accuracy = tested ? Math.round(correct / tested * 100) : 0;
-
-  $("totalStat").textContent = words.length;
-  $("testedStat").textContent = tested;
-  $("accuracyStat").textContent = accuracy + "%";
-}
-
-// 탭 전환
-document.querySelectorAll(".tab").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
-
-    button.classList.add("active");
-    $(button.dataset.tab).classList.add("active");
+  window.addEventListener('DOMContentLoaded', () => {
+    renderWordList();
+    loadGoogleSheetData();
   });
-});
 
-// 단어 추가 및 수정
-function resetForm() {
-  editingId = null;
-  $("englishInput").value = "";
-  $("koreanInput").value = "";
-  $("formTitle").textContent = "새 단어 추가";
-  $("saveWordBtn").textContent = "단어 추가하기";
-  $("cancelEditBtn").style.display = "none";
-}
+  // CSV 파서: 따옴표, 쉼표, 줄바꿈 처리
+  function parseCSVRows(text) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
 
-$("saveWordBtn").addEventListener("click", () => {
-  const english = $("englishInput").value.trim();
-  const korean = $("koreanInput").value.trim();
+    text = text.replace(/^\uFEFF/, '');
 
-  if (!english || !korean) {
-    alert("영어 단어와 한국어 뜻을 모두 입력해 줘.");
-    return;
-  }
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const next = text[i + 1];
 
-  const duplicate = words.find(word =>
-    word.english.toLowerCase() === english.toLowerCase() &&
-    word.id !== editingId
-  );
+      if (char === '"') {
+        if (inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        row.push(cell);
+        cell = '';
+      } else if ((char === '\n' || char === '\r') && !inQuotes) {
+        if (char === '\r' && next === '\n') i++;
 
-  if (duplicate) {
-    alert("이미 등록된 단어야.");
-    return;
-  }
+        row.push(cell);
 
-  if (editingId) {
-    const target = words.find(word => word.id === editingId);
-    if (target) {
-      target.english = english;
-      target.korean = korean;
-    }
-  } else {
-    words.unshift(normalizeWord({
-      english,
-      korean,
-      testedCount: 0,
-      correctCount: 0
-    }));
-  }
+        if (row.some(value => value.trim() !== '')) {
+          rows.push(row);
+        }
 
-  saveWords();
-  resetForm();
-});
-
-$("cancelEditBtn").addEventListener("click", resetForm);
-
-$("wordList").addEventListener("click", event => {
-  const button = event.target.closest("button");
-  if (!button) return;
-
-  const id = button.dataset.id;
-  const word = words.find(item => item.id === id);
-  if (!word) return;
-
-  if (button.dataset.action === "edit") {
-    editingId = id;
-    $("englishInput").value = word.english;
-    $("koreanInput").value = word.korean;
-    $("formTitle").textContent = "단어 수정";
-    $("saveWordBtn").textContent = "수정 완료";
-    $("cancelEditBtn").style.display = "block";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  if (button.dataset.action === "delete") {
-    if (!confirm(`"${word.english}" 단어를 삭제할까?`)) return;
-    words = words.filter(item => item.id !== id);
-    saveWords();
-  }
-});
-
-// CSV 파서: 쉼표, 따옴표, 줄바꿈 처리
-function parseCSV(text) {
-  text = text.replace(/^\uFEFF/, "");
-
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    const next = text[i + 1];
-
-    if (char === '"') {
-      if (inQuotes && next === '"') {
-        cell += '"';
-        i++;
+        row = [];
+        cell = '';
       } else {
-        inQuotes = !inQuotes;
+        cell += char;
       }
-    } else if (char === "," && !inQuotes) {
-      row.push(cell);
-      cell = "";
-    } else if ((char === "\n" || char === "\r") && !inQuotes) {
-      if (char === "\r" && next === "\n") i++;
-      row.push(cell);
-      if (row.some(value => value.trim() !== "")) rows.push(row);
-      row = [];
-      cell = "";
-    } else {
-      cell += char;
+    }
+
+    row.push(cell);
+
+    if (row.some(value => value.trim() !== '')) {
+      rows.push(row);
+    }
+
+    return rows;
+  }
+
+  // 사전 데이터 불러오기
+  async function loadGoogleSheetData() {
+    const statusEl = document.getElementById('sync-status');
+
+    try {
+      const response = await fetch(GOOGLE_SHEET_CSV_URL, {
+        cache: 'no-store'
+      });
+
+      if (!response.ok) {
+        throw new Error('사전 데이터를 가져오지 못했습니다.');
+      }
+
+      const csvText = await response.text();
+      const rows = parseCSVRows(csvText);
+
+      dictionaryData = rows.slice(1)
+        .filter(row => row[0] && row[1])
+        .map(row => ({
+          eng: row[0].trim(),
+          kor: row[1].split(',').map(value => value.trim()).filter(Boolean)
+        }));
+
+      statusEl.textContent =
+        `🟢 사전 연결됨 (${dictionaryData.length}개 단어)`;
+
+    } catch (err) {
+      console.error('사전 로드 실패:', err);
+      statusEl.textContent = '🔴 사전 연결 실패';
     }
   }
 
-  row.push(cell);
-  if (row.some(value => value.trim() !== "")) rows.push(row);
+  // 스프레드시트에서 새 단어 가져오기
+  async function importWordsFromSheet() {
+    const button = document.getElementById('btn-import');
+    const statusEl = document.getElementById('import-status');
 
-  return rows;
-}
+    button.disabled = true;
+    button.textContent = '불러오는 중...';
+    statusEl.textContent = '스프레드시트에서 단어를 가져오고 있습니다.';
 
-function findColumn(headers, names) {
-  return headers.findIndex(header =>
-    names.includes(String(header).trim().toLowerCase())
-  );
-}
+    try {
+      const response = await fetch(
+        MYWORDS_CSV_URL + '&_=' + Date.now(),
+        { cache: 'no-store' }
+      );
 
-// CSV 가져오기
-$("csvFile").addEventListener("change", async event => {
-  const file = event.target.files[0];
-  if (!file) return;
+      if (!response.ok) {
+        throw new Error('스프레드시트에 접근할 수 없습니다.');
+      }
 
-  const notice = $("importNotice");
+      const csvText = await response.text();
+      const rows = parseCSVRows(csvText);
 
-  try {
-    const text = await file.text();
-    const rows = parseCSV(text);
+      if (rows.length < 2) {
+        statusEl.textContent = '가져올 단어가 없습니다.';
+        return;
+      }
 
-    if (!rows.length) {
-      throw new Error("CSV 파일에 데이터가 없어.");
+      const headers = rows[0].map(value =>
+        value.trim().toLowerCase()
+      );
+
+      const englishIndex = headers.indexOf('english');
+      const koreanIndex = headers.indexOf('korean');
+      const testedIndex = headers.indexOf('testedcount');
+      const correctIndex = headers.indexOf('correctcount');
+
+      if (englishIndex === -1 || koreanIndex === -1) {
+        throw new Error(
+          '첫 행에 english와 korean 열이 있는지 확인해주세요.'
+        );
+      }
+
+      const existingEnglish = new Set(
+        words.map(word => word.english.trim().toLowerCase())
+      );
+
+      const importedWords = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+
+        const english = (row[englishIndex] || '').trim();
+        const korean = (row[koreanIndex] || '').trim();
+
+        if (!english || !korean) continue;
+
+        const normalizedEnglish = english.toLowerCase();
+
+        if (existingEnglish.has(normalizedEnglish)) {
+          continue;
+        }
+
+        const testedCount = Math.max(
+          0,
+          Number(row[testedIndex]) || 0
+        );
+
+        const correctCount = Math.max(
+          0,
+          Number(row[correctIndex]) || 0
+        );
+
+        importedWords.push({
+          id: Date.now() + i,
+          english,
+          korean,
+          testedCount,
+          correctCount
+        });
+
+        existingEnglish.add(normalizedEnglish);
+      }
+
+      if (importedWords.length === 0) {
+        statusEl.textContent =
+          '새로 추가할 단어가 없습니다. (중복 단어 제외)';
+        return;
+      }
+
+      // 기존 단어는 보존하고 새 단어만 추가
+      words = [...words, ...importedWords];
+
+      saveWords();
+      renderWordList();
+
+      statusEl.textContent =
+        `🟢 ${importedWords.length}개 단어를 새로 추가했습니다!`;
+
+    } catch (err) {
+      console.error('단어 가져오기 실패:', err);
+      statusEl.textContent = '🔴 불러오기 실패: ' + err.message;
+
+    } finally {
+      button.disabled = false;
+      button.textContent = '↓ 새 단어 불러오기';
+    }
+  }
+
+  // 한글 단어에서 초성 추출
+  function getChosung(str) {
+    const CHOSUNG_LIST = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ',
+      'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ',
+      'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+
+    let result = "";
+
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i) - 44032;
+
+      if (code >= 0 && code <= 11172) {
+        result += CHOSUNG_LIST[Math.floor(code / 588)];
+      } else {
+        result += str[i];
+      }
     }
 
-    const headers = rows[0].map(value => value.trim().toLowerCase());
+    return result;
+  }
 
-    const englishAliases = ["english", "eng", "word", "영어", "단어"];
-    const koreanAliases = ["korean", "kor", "meaning", "뜻", "한글 뜻"];
-    const testedAliases = ["testedcount", "tested_count", "tested", "시험횟수"];
-    const correctAliases = ["correctcount", "correct_count", "correct", "정답횟수"];
+  document.addEventListener('click', function(e) {
+    const recommendBox = document.getElementById('recommend-box');
+    const korInput = document.getElementById('kor-input');
 
-    let englishIndex = findColumn(headers, englishAliases);
-    let koreanIndex = findColumn(headers, koreanAliases);
-    let testedIndex = findColumn(headers, testedAliases);
-    let correctIndex = findColumn(headers, correctAliases);
+    if (e.target !== recommendBox && e.target !== korInput) {
+      recommendBox.style.display = 'none';
+    }
+  });
 
-    let startIndex = 1;
+  // 사전 뜻 추천
+  function searchDictMeaning(englishWord) {
+    const recommendBox = document.getElementById('recommend-box');
+    recommendBox.innerHTML = '';
 
-    // 헤더가 없는 CSV라면 첫 번째 열은 영어, 두 번째 열은 한국어로 처리
-    if (englishIndex === -1 || koreanIndex === -1) {
-      englishIndex = 0;
-      koreanIndex = 1;
-      testedIndex = 2;
-      correctIndex = 3;
-      startIndex = 0;
+    const query = englishWord.trim().toLowerCase();
+
+    if (!query) {
+      recommendBox.style.display = 'none';
+      return;
     }
 
-    const existing = new Set(
-      words.map(word => word.english.trim().toLowerCase())
+    const matched = dictionaryData.find(item =>
+      item.eng.toLowerCase() === query
     );
 
-    const imported = [];
-    let duplicateCount = 0;
-    let invalidCount = 0;
+    if (matched && matched.kor.length > 0) {
+      matched.kor.forEach(meaning => {
+        const li = document.createElement('li');
+        li.textContent = meaning;
 
-    for (let i = startIndex; i < rows.length; i++) {
-      const row = rows[i];
+        li.onclick = function() {
+          document.getElementById('kor-input').value = meaning;
+          recommendBox.style.display = 'none';
+        };
 
-      const english = String(row[englishIndex] || "").trim();
-      const korean = String(row[koreanIndex] || "").trim();
+        recommendBox.appendChild(li);
+      });
 
-      if (!english || !korean) {
-        invalidCount++;
-        continue;
+      recommendBox.style.display = 'block';
+    } else {
+      recommendBox.style.display = 'none';
+    }
+  }
+
+  // 탭 전환
+  function switchTab(tabName) {
+    document.getElementById('tab-manage').classList.remove('active');
+    document.getElementById('tab-test').classList.remove('active');
+    document.getElementById('tab-manage-btn').classList.remove('active');
+    document.getElementById('tab-test-btn').classList.remove('active');
+
+    if (tabName === 'manage') {
+      document.getElementById('tab-manage').classList.add('active');
+      document.getElementById('tab-manage-btn').classList.add('active');
+      renderWordList();
+    } else {
+      document.getElementById('tab-test').classList.add('active');
+      document.getElementById('tab-test-btn').classList.add('active');
+      startTest();
+    }
+  }
+
+  // 단어 추가 및 수정
+  function handleFormSubmit(e) {
+    e.preventDefault();
+
+    const engInput = document.getElementById('eng-input');
+    const korInput = document.getElementById('kor-input');
+
+    const english = engInput.value.trim();
+    const korean = korInput.value.trim();
+
+    document.getElementById('recommend-box').style.display = 'none';
+
+    if (editingId !== null) {
+      const isDuplicate = words.some(item =>
+        item.id !== editingId &&
+        item.english.toLowerCase() === english.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        alert('이미 존재하는 다른 단어입니다.');
+        engInput.focus();
+        return;
       }
 
-      const key = english.toLowerCase();
+      words = words.map(item => {
+        if (item.id === editingId) {
+          return { ...item, english, korean };
+        }
+        return item;
+      });
 
-      if (existing.has(key)) {
-        duplicateCount++;
-        continue;
+      cancelEdit();
+
+    } else {
+      const isDuplicate = words.some(item =>
+        item.english.toLowerCase() === english.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        alert('이미 추가된 단어입니다.');
+        engInput.focus();
+        return;
       }
 
-      existing.add(key);
-
-      imported.push(normalizeWord({
+      words.unshift({
+        id: Date.now(),
         english,
         korean,
-        testedCount: row[testedIndex] || 0,
-        correctCount: row[correctIndex] || 0
-      }));
+        testedCount: 0,
+        correctCount: 0
+      });
+
+      engInput.value = '';
+      korInput.value = '';
+      engInput.focus();
     }
 
-    if (!imported.length) {
-      showNotice(
-        notice,
-        `추가된 단어가 없어. 중복 ${duplicateCount}개, 형식 오류 ${invalidCount}개.`,
-        "success"
-      );
+    saveWords();
+    renderWordList();
+  }
+
+  function startEdit(id) {
+    const wordToEdit = words.find(item => item.id === id);
+    if (!wordToEdit) return;
+
+    editingId = id;
+
+    document.getElementById('eng-input').value = wordToEdit.english;
+    document.getElementById('kor-input').value = wordToEdit.korean;
+
+    document.getElementById('btn-submit-form').textContent = '단어 수정 완료';
+    document.getElementById('btn-submit-form').style.backgroundColor = '#f39c12';
+    document.getElementById('btn-cancel-edit').style.display = 'block';
+
+    document.getElementById('eng-input').focus();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+
+    document.getElementById('eng-input').value = '';
+    document.getElementById('kor-input').value = '';
+    document.getElementById('recommend-box').style.display = 'none';
+
+    document.getElementById('btn-submit-form').textContent = '단어 추가하기';
+    document.getElementById('btn-submit-form').style.backgroundColor = '#2ecc71';
+    document.getElementById('btn-cancel-edit').style.display = 'none';
+  }
+
+  function deleteWord(id) {
+    if (editingId === id) {
+      cancelEdit();
+    }
+
+    words = words.filter(item => item.id !== id);
+
+    saveWords();
+    renderWordList();
+  }
+
+  function saveWords() {
+    localStorage.setItem('myWords', JSON.stringify(words));
+  }
+
+  // 단어 목록 표시
+  function renderWordList() {
+    const listElement = document.getElementById('word-list');
+    listElement.innerHTML = '';
+
+    if (words.length === 0) {
+      listElement.innerHTML =
+        '<li style="text-align:center; color:#999; padding:20px;">저장된 단어가 없습니다. 단어를 추가해보세요!</li>';
+      return;
+    }
+
+    words.forEach(item => {
+      const tested = item.testedCount || 0;
+      const correct = item.correctCount || 0;
+      const rate = tested > 0
+        ? Math.round((correct / tested) * 100)
+        : 0;
+
+      const statsText = tested === 0
+        ? '시도 안 함'
+        : `정답률 ${rate}% (${correct}/${tested}회 맞힘)`;
+
+      const li = document.createElement('li');
+      li.className = 'word-item';
+
+      li.innerHTML = `
+        <div class="word-info">
+          <div>
+            <span class="eng">${escapeHtml(item.english)}</span>
+            <span class="kor">${escapeHtml(item.korean)}</span>
+          </div>
+          <span class="stats-tag">📊 ${statsText}</span>
+        </div>
+        <div class="action-buttons">
+          <button class="btn-edit" onclick="startEdit(${item.id})">수정</button>
+          <button class="btn-delete" onclick="deleteWord(${item.id})">삭제</button>
+        </div>
+      `;
+
+      listElement.appendChild(li);
+    });
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // 시험 시작
+  function startTest() {
+    const container = document.getElementById('test-container');
+
+    if (words.length === 0) {
+      container.innerHTML =
+        '<p style="color:#666;">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>';
+      return;
+    }
+
+    currentQuizList = [...words].sort(() => Math.random() - 0.5);
+    currentQuizIndex = 0;
+
+    showNextQuestion();
+  }
+
+  function showNextQuestion() {
+    const container = document.getElementById('test-container');
+
+    if (currentQuizIndex >= currentQuizList.length) {
+      container.innerHTML = `
+        <div class="quiz-card">
+          <h2>🎉 모든 시험을 완료했습니다!</h2>
+          <p style="margin-top:15px; color:#666;">
+            총 ${currentQuizList.length}개 단어 테스트 완료
+          </p>
+          <button class="btn-submit" style="margin-top:20px;" onclick="startTest()">
+            다시 시험보기
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const currentWord = currentQuizList[currentQuizIndex];
+    const chosung = getChosung(currentWord.korean);
+
+    container.innerHTML = `
+      <p style="margin-bottom:10px; color:#888;">
+        문제 ${currentQuizIndex + 1} / ${currentQuizList.length}
+      </p>
+      <div class="quiz-card">
+        <div class="quiz-word">${escapeHtml(currentWord.english)}</div>
+        <form onsubmit="checkAnswer(event, ${currentWord.id})">
+          <input
+            type="text"
+            id="answer-input"
+            class="test-input"
+            placeholder="한글 뜻을 입력하세요"
+            required
+            autocomplete="off"
+            autofocus
+          >
+          <br>
+          <button type="submit" class="btn-submit">확인</button>
+          <button type="button" class="btn-hint" onclick="showHint()">💡 힌트</button>
+        </form>
+        <div id="hint-box" class="hint-box">
+          초성 힌트: ${escapeHtml(chosung)}
+        </div>
+        <div id="result-msg" class="result-message"></div>
+      </div>
+    `;
+
+    document.getElementById('answer-input').focus();
+  }
+
+  function showHint() {
+    const hintBox = document.getElementById('hint-box');
+
+    if (hintBox) {
+      hintBox.style.display = 'block';
+    }
+  }
+
+  // 정답 확인
+  function checkAnswer(e, wordId) {
+    e.preventDefault();
+
+    const inputElement = document.getElementById('answer-input');
+    const resultMsg = document.getElementById('result-msg');
+    const userAnswer = inputElement.value.trim();
+
+    const targetWord = words.find(item => item.id === wordId);
+    if (!targetWord) return;
+
+    const correctAnswer = targetWord.korean;
+    const isCorrect = userAnswer === correctAnswer;
+
+    words = words.map(item => {
+      if (item.id === wordId) {
+        return {
+          ...item,
+          testedCount: (item.testedCount || 0) + 1,
+          correctCount: (item.correctCount || 0) + (isCorrect ? 1 : 0)
+        };
+      }
+      return item;
+    });
+
+    saveWords();
+
+    if (isCorrect) {
+      resultMsg.className = 'result-message correct';
+      resultMsg.textContent = '⭕ 정답입니다!';
+
+      setTimeout(() => {
+        currentQuizIndex++;
+        showNextQuestion();
+      }, 1000);
+
     } else {
-      words = [...imported, ...words];
-      saveWords();
+      resultMsg.className = 'result-message wrong';
+      resultMsg.textContent = `❌ 틀렸습니다. (정답: ${correctAnswer})`;
 
-      showNotice(
-        notice,
-        `${imported.length}개 추가 완료! 중복 ${duplicateCount}개 건너뜀, 형식 오류 ${invalidCount}개.`,
-        "success"
-      );
-    }
-
-  } catch (error) {
-    showNotice(notice, "가져오기에 실패했어: " + error.message, "error");
-  }
-
-  event.target.value = "";
-});
-
-// CSV 내보내기
-function csvEscape(value) {
-  const text = String(value ?? "");
-  return '"' + text.replace(/"/g, '""') + '"';
-}
-
-$("exportBtn").addEventListener("click", () => {
-  const header = ["english", "korean", "testedCount", "correctCount"];
-
-  const rows = [
-    header,
-    ...words.map(word => [
-      word.english,
-      word.korean,
-      word.testedCount,
-      word.correctCount
-    ])
-  ];
-
-  const csv = "\uFEFF" + rows
-    .map(row => row.map(csvEscape).join(","))
-    .join("\r\n");
-
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "my-vocabulary.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
-});
-
-// 사전 자동 검색
-function parseDictionaryRows(text) {
-  const rows = parseCSV(text);
-  if (!rows.length) return [];
-
-  const headers = rows[0].map(value => value.trim().toLowerCase());
-
-  let englishIndex = findColumn(headers, ["eng", "english", "word"]);
-  let koreanIndex = findColumn(headers, ["kor", "korean", "meaning"]);
-
-  if (englishIndex === -1) englishIndex = 0;
-  if (koreanIndex === -1) koreanIndex = 1;
-
-  return rows.slice(1)
-    .map(row => ({
-      english: String(row[englishIndex] || "").trim(),
-      korean: String(row[koreanIndex] || "").trim()
-    }))
-    .filter(item => item.english && item.korean);
-}
-
-async function loadDictionary() {
-  try {
-    const response = await fetch(DICTIONARY_CSV_URL);
-    if (!response.ok) throw new Error("사전 불러오기 실패");
-
-    const text = await response.text();
-    dictionary = parseDictionaryRows(text);
-  } catch (error) {
-    console.warn("사전 자동 검색을 불러오지 못했어.", error);
-  }
-}
-
-$("englishInput").addEventListener("input", () => {
-  const query = $("englishInput").value.trim().toLowerCase();
-  const box = $("suggestions");
-
-  box.innerHTML = "";
-
-  if (query.length < 2 || !dictionary.length) {
-    box.style.display = "none";
-    return;
-  }
-
-  const matches = dictionary
-    .filter(item => item.english.toLowerCase().startsWith(query))
-    .slice(0, 8);
-
-  if (!matches.length) {
-    box.style.display = "none";
-    return;
-  }
-
-  box.innerHTML = matches.map(item => `
-    <div class="suggestion"
-      data-english="${escapeHtml(item.english)}"
-      data-korean="${escapeHtml(item.korean)}">
-      <strong>${escapeHtml(item.english)}</strong>
-      <span style="color:#8b909b;"> — ${escapeHtml(item.korean)}</span>
-    </div>
-  `).join("");
-
-  box.style.display = "block";
-});
-
-$("suggestions").addEventListener("click", event => {
-  const item = event.target.closest(".suggestion");
-  if (!item) return;
-
-  $("englishInput").value = item.dataset.english;
-  $("koreanInput").value = item.dataset.korean;
-  $("suggestions").style.display = "none";
-});
-
-document.addEventListener("click", event => {
-  if (!event.target.closest("#englishInput") &&
-      !event.target.closest("#suggestions")) {
-    $("suggestions").style.display = "none";
-  }
-});
-
-// 초성 힌트
-const CHOSUNG = [
-  "ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ",
-  "ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"
-];
-
-function getInitials(text) {
-  return [...text].map(char => {
-    const code = char.charCodeAt(0) - 44032;
-    if (code < 0 || code > 11171) return char;
-    return CHOSUNG[Math.floor(code / 588)];
-  }).join("");
-}
-
-// 시험
-function shuffle(array) {
-  const result = [...array];
-
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-
-  return result;
-}
-
-function startQuiz() {
-  if (!words.length) {
-    alert("먼저 단어를 등록해 줘.");
-    return;
-  }
-
-  quizWords = shuffle(words);
-  quizIndex = 0;
-  quizCorrect = 0;
-
-  $("quizStart").style.display = "none";
-  $("quizFinished").style.display = "none";
-  $("quizPlaying").style.display = "block";
-
-  showQuestion();
-}
-
-function showQuestion() {
-  if (quizIndex >= quizWords.length) {
-    finishQuiz();
-    return;
-  }
-
-  currentAnswered = false;
-
-  const word = quizWords[quizIndex];
-
-  $("quizNumber").textContent = `${quizIndex + 1} / ${quizWords.length}`;
-  $("quizWord").textContent = word.english;
-  $("quizHint").textContent = "";
-  $("quizInput").value = "";
-  $("quizInput").disabled = false;
-
-  $("answerFeedback").className = "notice";
-  $("answerFeedback").textContent = "";
-
-  $("checkBtn").style.display = "block";
-  $("hintBtn").style.display = "block";
-  $("nextBtn").style.display = "none";
-
-  $("quizInput").focus();
-}
-
-$("startQuizBtn").addEventListener("click", startQuiz);
-$("restartQuizBtn").addEventListener("click", startQuiz);
-
-$("hintBtn").addEventListener("click", () => {
-  const word = quizWords[quizIndex];
-  $("quizHint").textContent = getInitials(word.korean);
-});
-
-function checkAnswer() {
-  if (currentAnswered) return;
-
-  const input = $("quizInput").value.trim();
-  if (!input) {
-    alert("뜻을 입력해 줘.");
-    return;
-  }
-
-  const word = quizWords[quizIndex];
-  const correct = input.replace(/\s/g, "") === word.korean.replace(/\s/g, "");
-
-  word.testedCount++;
-
-  if (correct) {
-    word.correctCount++;
-    quizCorrect++;
-    showNotice($("answerFeedback"), "정답이야!", "success");
-  } else {
-    showNotice(
-      $("answerFeedback"),
-      `아쉬워! 정답은 "${word.korean}"이야.`,
-      "error"
-    );
-  }
-
-  currentAnswered = true;
-  $("quizInput").disabled = true;
-  $("checkBtn").style.display = "none";
-  $("hintBtn").style.display = "none";
-  $("nextBtn").style.display = "block";
-
-  saveWords();
-}
-
-$("checkBtn").addEventListener("click", checkAnswer);
-
-$("quizInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    if (currentAnswered) {
-      $("nextBtn").click();
-    } else {
-      checkAnswer();
+      setTimeout(() => {
+        currentQuizIndex++;
+        showNextQuestion();
+      }, 2000);
     }
   }
-});
-
-$("nextBtn").addEventListener("click", () => {
-  quizIndex++;
-  showQuestion();
-});
-
-function finishQuiz() {
-  $("quizPlaying").style.display = "none";
-  $("quizFinished").style.display = "block";
-
-  const accuracy = Math.round(quizCorrect / quizWords.length * 100);
-
-  $("finalScore").textContent =
-    `${quizCorrect} / ${quizWords.length}`;
-
-  $("finalMessage").textContent =
-    `정답률 ${accuracy}% · 수고했어!`;
-}
-
-// 초기 실행
-renderWords();
-updateStats();
-loadDictionary();
 </script>
+
 </body>
 </html>
