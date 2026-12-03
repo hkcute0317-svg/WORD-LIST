@@ -203,9 +203,11 @@
       border-bottom: 1px solid #eee;
       border-radius: 6px;
       margin-bottom: 8px;
+      gap: 8px;
     }
     .word-info {
       font-size: 15px;
+      min-width: 0;
     }
     .word-info .eng {
       font-weight: bold;
@@ -225,9 +227,26 @@
       border-radius: 12px;
       font-weight: 500;
     }
+
+    /* 삭제 추천 표시 */
+    .recommend-delete {
+      display: inline-block;
+      margin-left: 5px;
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background-color: #e8f8ef;
+      color: #219653;
+      font-size: 11px;
+      font-weight: bold;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
     .action-buttons {
       display: flex;
       gap: 5px;
+      flex-shrink: 0;
     }
     .btn-edit {
       background-color: #f39c12;
@@ -366,13 +385,15 @@
 </div>
 
 <script>
-  // 사전 추천용 스프레드시트
   const GOOGLE_SHEET_CSV_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?output=csv";
 
-  // MyWords 시트: 새 단어를 가져오는 용도
   const MYWORDS_CSV_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?gid=97182569&single=true&output=csv";
+
+  // 삭제 추천 기준
+  const DELETE_RECOMMEND_MIN_TESTS = 5;
+  const DELETE_RECOMMEND_MIN_RATE = 90;
 
   let dictionaryData = [];
 
@@ -391,7 +412,6 @@
     loadGoogleSheetData();
   });
 
-  // CSV 파서: 따옴표, 쉼표, 줄바꿈 처리
   function parseCSVRows(text) {
     const rows = [];
     let row = [];
@@ -416,7 +436,6 @@
         cell = '';
       } else if ((char === '\n' || char === '\r') && !inQuotes) {
         if (char === '\r' && next === '\n') i++;
-
         row.push(cell);
 
         if (row.some(value => value.trim() !== '')) {
@@ -439,7 +458,6 @@
     return rows;
   }
 
-  // 사전 데이터 불러오기
   async function loadGoogleSheetData() {
     const statusEl = document.getElementById('sync-status');
 
@@ -471,7 +489,6 @@
     }
   }
 
-  // 스프레드시트에서 새 단어 가져오기
   async function importWordsFromSheet() {
     const button = document.getElementById('btn-import');
     const statusEl = document.getElementById('import-status');
@@ -560,7 +577,6 @@
         return;
       }
 
-      // 기존 단어는 보존하고 새 단어만 추가
       words = [...words, ...importedWords];
 
       saveWords();
@@ -579,7 +595,6 @@
     }
   }
 
-  // 한글 단어에서 초성 추출
   function getChosung(str) {
     const CHOSUNG_LIST = [
       'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ',
@@ -611,7 +626,6 @@
     }
   });
 
-  // 사전 뜻 추천
   function searchDictMeaning(englishWord) {
     const recommendBox = document.getElementById('recommend-box');
     recommendBox.innerHTML = '';
@@ -646,7 +660,6 @@
     }
   }
 
-  // 탭 전환
   function switchTab(tabName) {
     document.getElementById('tab-manage').classList.remove('active');
     document.getElementById('tab-test').classList.remove('active');
@@ -664,7 +677,6 @@
     }
   }
 
-  // 단어 추가 및 수정
   function handleFormSubmit(e) {
     e.preventDefault();
 
@@ -768,6 +780,22 @@
     localStorage.setItem('myWords', JSON.stringify(words));
   }
 
+  // 단어가 삭제 추천 기준을 만족하는지 확인
+  function isDeleteRecommended(item) {
+    const tested = Number(item.testedCount) || 0;
+    const correct = Number(item.correctCount) || 0;
+
+    if (tested < DELETE_RECOMMEND_MIN_TESTS) {
+      return false;
+    }
+
+    const rate = tested > 0
+      ? (correct / tested) * 100
+      : 0;
+
+    return rate >= DELETE_RECOMMEND_MIN_RATE;
+  }
+
   // 단어 목록 표시
   function renderWordList() {
     const listElement = document.getElementById('word-list');
@@ -780,8 +808,8 @@
     }
 
     words.forEach(item => {
-      const tested = item.testedCount || 0;
-      const correct = item.correctCount || 0;
+      const tested = Number(item.testedCount) || 0;
+      const correct = Number(item.correctCount) || 0;
       const rate = tested > 0
         ? Math.round((correct / tested) * 100)
         : 0;
@@ -789,6 +817,11 @@
       const statsText = tested === 0
         ? '시도 안 함'
         : `정답률 ${rate}% (${correct}/${tested}회 맞힘)`;
+
+      // 조건을 만족할 때만 삭제 추천 표시
+      const recommendBadge = isDeleteRecommended(item)
+        ? '<span class="recommend-delete">삭제 추천</span>'
+        : '';
 
       const li = document.createElement('li');
       li.className = 'word-item';
@@ -798,6 +831,7 @@
           <div>
             <span class="eng">${escapeHtml(item.english)}</span>
             <span class="kor">${escapeHtml(item.korean)}</span>
+            ${recommendBadge}
           </div>
           <span class="stats-tag">📊 ${statsText}</span>
         </div>
@@ -820,7 +854,6 @@
       .replace(/'/g, "&#039;");
   }
 
-  // 시험 시작
   function startTest() {
     const container = document.getElementById('test-container');
 
@@ -895,7 +928,6 @@
     }
   }
 
-  // 정답 확인
   function checkAnswer(e, wordId) {
     e.preventDefault();
 
