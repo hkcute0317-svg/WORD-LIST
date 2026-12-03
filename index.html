@@ -11,6 +11,7 @@
       margin: 0;
       padding: 0;
     }
+
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background-color: #f4f7f6;
@@ -19,6 +20,7 @@
       justify-content: center;
       padding: 20px;
     }
+
     .container {
       background: white;
       width: 100%;
@@ -27,22 +29,26 @@
       border-radius: 12px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     }
+
     h1 {
       text-align: center;
       margin-bottom: 20px;
       color: #2c3e50;
     }
+
     .sync-status {
       text-align: right;
       font-size: 12px;
       color: #7f8c8d;
       margin-bottom: 10px;
     }
+
     .nav-buttons {
       display: flex;
       gap: 10px;
       margin-bottom: 20px;
     }
+
     .nav-buttons button {
       flex: 1;
       padding: 12px;
@@ -55,13 +61,16 @@
       color: #555;
       transition: 0.3s;
     }
+
     .nav-buttons button.active {
       background-color: #3498db;
       color: white;
     }
+
     .tab-content {
       display: none;
     }
+
     .tab-content.active {
       display: block;
     }
@@ -72,10 +81,13 @@
       margin-bottom: 15px;
       position: relative;
     }
+
     .input-wrapper {
       flex: 1;
       position: relative;
+      min-width: 0;
     }
+
     .input-wrapper input {
       width: 100%;
       padding: 10px;
@@ -100,15 +112,18 @@
       display: none;
       margin-top: 4px;
     }
+
     .recommend-box li {
       padding: 8px 12px;
       cursor: pointer;
       font-size: 13px;
       border-bottom: 1px solid #eee;
     }
+
     .recommend-box li:last-child {
       border-bottom: none;
     }
+
     .recommend-box li:hover {
       background-color: #ebf5fb;
       color: #2980b9;
@@ -119,6 +134,7 @@
       display: flex;
       gap: 8px;
     }
+
     .btn-submit-form {
       flex: 1;
       padding: 12px;
@@ -130,9 +146,11 @@
       font-weight: bold;
       cursor: pointer;
     }
+
     .btn-submit-form:hover {
       background-color: #27ae60;
     }
+
     .btn-cancel-edit {
       padding: 12px;
       background-color: #95a5a6;
@@ -144,6 +162,7 @@
       cursor: pointer;
       display: none;
     }
+
     .btn-cancel-edit:hover {
       background-color: #7f8c8d;
     }
@@ -155,6 +174,7 @@
       border: 1px solid #e9ecef;
       border-radius: 8px;
     }
+
     .btn-import {
       width: 100%;
       padding: 11px;
@@ -166,13 +186,16 @@
       font-weight: bold;
       cursor: pointer;
     }
+
     .btn-import:hover {
       background-color: #2980b9;
     }
+
     .btn-import:disabled {
       background-color: #95a5a6;
       cursor: wait;
     }
+
     .import-description {
       margin-top: 8px;
       font-size: 12px;
@@ -180,6 +203,7 @@
       text-align: center;
       line-height: 1.5;
     }
+
     .import-status {
       margin-top: 8px;
       font-size: 13px;
@@ -188,12 +212,193 @@
       min-height: 18px;
     }
 
+    /* 삭제 추천 설정 영역 */
+    .recommend-settings {
+      margin-top: 22px;
+      padding: 17px;
+      background: #fff8f7;
+      border: 1px solid #f3c6c2;
+      border-radius: 10px;
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #b83232;
+      margin-bottom: 5px;
+    }
+
+    .settings-description {
+      font-size: 12px;
+      color: #856b68;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .setting-row {
+      margin-bottom: 17px;
+    }
+
+    .setting-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    .setting-value {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #c0392b;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .setting-value input {
+      width: 58px;
+      padding: 6px;
+      text-align: center;
+      border: 1px solid #e5a5a0;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #b83232;
+      background: white;
+    }
+
+    .setting-slider {
+      width: 100%;
+      accent-color: #e74c3c;
+      cursor: pointer;
+    }
+
+    .setting-hint {
+      font-size: 11px;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    /* 삭제 추천 전용 영역 */
+    .recommended-section {
+      margin-top: 24px;
+      padding: 16px;
+      background: #fff0ef;
+      border: 2px solid #e74c3c;
+      border-radius: 11px;
+      box-shadow: 0 3px 12px rgba(192, 57, 43, 0.12);
+    }
+
+    .recommended-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #f2c2be;
+      margin-bottom: 12px;
+    }
+
+    .recommended-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #b52b27;
+    }
+
+    .recommended-count {
+      background: #c0392b;
+      color: white;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .recommended-description {
+      font-size: 12px;
+      color: #95615d;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .recommended-list {
+      list-style: none;
+    }
+
+    .recommended-empty {
+      text-align: center;
+      padding: 20px 10px;
+      color: #a36e69;
+      font-size: 13px;
+      background: rgba(255,255,255,0.65);
+      border-radius: 7px;
+      line-height: 1.6;
+    }
+
+    .recommended-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 11px;
+      margin-bottom: 9px;
+      background: #fff;
+      border: 1px solid #e6a19b;
+      border-left: 6px solid #d63031;
+      border-radius: 7px;
+      box-shadow: 0 2px 5px rgba(150, 40, 40, 0.08);
+    }
+
+    .recommended-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .recommended-item .word-info {
+      flex: 1;
+    }
+
+    .recommend-delete {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 5px 9px;
+      border-radius: 5px;
+      background: #c0392b;
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      vertical-align: middle;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(192, 57, 43, 0.2);
+    }
+
     .word-list {
       list-style: none;
       margin-top: 20px;
       max-height: 380px;
       overflow-y: auto;
     }
+
+    .word-list-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #34495e;
+      margin-top: 24px;
+      margin-bottom: -10px;
+    }
+
     .word-item {
       display: flex;
       justify-content: space-between;
@@ -205,18 +410,23 @@
       margin-bottom: 8px;
       gap: 8px;
     }
+
     .word-info {
       font-size: 15px;
       min-width: 0;
+      overflow-wrap: anywhere;
     }
+
     .word-info .eng {
       font-weight: bold;
       color: #2c3e50;
       margin-right: 8px;
     }
+
     .word-info .kor {
       color: #7f8c8d;
     }
+
     .stats-tag {
       display: inline-block;
       margin-top: 4px;
@@ -228,26 +438,12 @@
       font-weight: 500;
     }
 
-    /* 삭제 추천 표시 */
-    .recommend-delete {
-      display: inline-block;
-      margin-left: 5px;
-      margin-top: 4px;
-      padding: 3px 8px;
-      border-radius: 12px;
-      background-color: #e8f8ef;
-      color: #219653;
-      font-size: 11px;
-      font-weight: bold;
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-
     .action-buttons {
       display: flex;
       gap: 5px;
       flex-shrink: 0;
     }
+
     .btn-edit {
       background-color: #f39c12;
       color: white;
@@ -257,9 +453,11 @@
       cursor: pointer;
       font-size: 12px;
     }
+
     .btn-edit:hover {
       background-color: #d68910;
     }
+
     .btn-delete {
       background-color: #e74c3c;
       color: white;
@@ -269,6 +467,7 @@
       cursor: pointer;
       font-size: 12px;
     }
+
     .btn-delete:hover {
       background-color: #c0392b;
     }
@@ -277,6 +476,7 @@
       text-align: center;
       padding: 20px 0;
     }
+
     .quiz-card {
       background: #f8f9fa;
       border: 2px solid #e9ecef;
@@ -284,12 +484,14 @@
       padding: 30px;
       margin-bottom: 20px;
     }
+
     .quiz-word {
       font-size: 32px;
       font-weight: bold;
       color: #2c3e50;
       margin-bottom: 15px;
     }
+
     .test-input {
       width: 80%;
       padding: 10px;
@@ -299,6 +501,7 @@
       text-align: center;
       margin-bottom: 15px;
     }
+
     .btn-submit {
       padding: 10px 20px;
       background-color: #3498db;
@@ -308,6 +511,7 @@
       font-size: 16px;
       cursor: pointer;
     }
+
     .btn-hint {
       padding: 10px 15px;
       background-color: #f1c40f;
@@ -319,9 +523,11 @@
       margin-left: 5px;
       font-weight: bold;
     }
+
     .btn-hint:hover {
       background-color: #f39c12;
     }
+
     .hint-box {
       margin-top: 10px;
       font-size: 16px;
@@ -329,54 +535,205 @@
       color: #e67e22;
       display: none;
     }
+
     .result-message {
       margin-top: 15px;
       font-size: 18px;
       font-weight: bold;
     }
-    .correct { color: #2ecc71; }
-    .wrong { color: #e74c3c; }
+
+    .correct {
+      color: #2ecc71;
+    }
+
+    .wrong {
+      color: #e74c3c;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 17px;
+      }
+
+      .word-item,
+      .recommended-item {
+        align-items: flex-start;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .recommended-title {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
+
 <body>
 
 <div class="container">
   <h1>나만의 단어장</h1>
-  <div id="sync-status" class="sync-status">사전 연결 확인 중...</div>
+
+  <div id="sync-status" class="sync-status">
+    사전 연결 확인 중...
+  </div>
 
   <div class="nav-buttons">
-    <button id="tab-manage-btn" class="active" onclick="switchTab('manage')">단어 관리</button>
-    <button id="tab-test-btn" onclick="switchTab('test')">시험 보기</button>
+    <button id="tab-manage-btn" class="active"
+      onclick="switchTab('manage')">단어 관리</button>
+    <button id="tab-test-btn"
+      onclick="switchTab('test')">시험 보기</button>
   </div>
 
   <div id="tab-manage" class="tab-content active">
+
     <form id="word-form" onsubmit="handleFormSubmit(event)">
       <div class="input-group">
         <div class="input-wrapper">
-          <input type="text" id="eng-input" placeholder="영어 단어 (예: accumulate)" required autocomplete="off" oninput="searchDictMeaning(this.value)">
+          <input
+            type="text"
+            id="eng-input"
+            placeholder="영어 단어 (예: accumulate)"
+            required
+            autocomplete="off"
+            oninput="searchDictMeaning(this.value)"
+          >
         </div>
+
         <div class="input-wrapper">
-          <input type="text" id="kor-input" placeholder="한글 뜻 (사과, 모으다 등)" required autocomplete="off">
+          <input
+            type="text"
+            id="kor-input"
+            placeholder="한글 뜻 (사과, 모으다 등)"
+            required
+            autocomplete="off"
+          >
           <ul id="recommend-box" class="recommend-box"></ul>
         </div>
       </div>
+
       <div class="btn-group-form">
-        <button type="submit" id="btn-submit-form" class="btn-submit-form">단어 추가하기</button>
-        <button type="button" id="btn-cancel-edit" class="btn-cancel-edit" onclick="cancelEdit()">취소</button>
+        <button type="submit" id="btn-submit-form"
+          class="btn-submit-form">단어 추가하기</button>
+
+        <button type="button" id="btn-cancel-edit"
+          class="btn-cancel-edit" onclick="cancelEdit()">취소</button>
       </div>
     </form>
 
     <div class="import-section">
-      <button type="button" id="btn-import" class="btn-import" onclick="importWordsFromSheet()">
+      <button type="button" id="btn-import" class="btn-import"
+        onclick="importWordsFromSheet()">
         ↓ 새 단어 불러오기
       </button>
+
       <p class="import-description">
         스프레드시트에 입력한 새 단어를 단어장에 추가합니다.
       </p>
+
       <p id="import-status" class="import-status"></p>
     </div>
 
+    <!-- 삭제 추천 기준 설정 -->
+    <div class="recommend-settings">
+      <div class="settings-title">⚙️ 삭제 추천 기준 설정</div>
+
+      <p class="settings-description">
+        아래 기준을 만족하는 단어를 삭제 추천 목록에 표시합니다.
+        설정은 자동으로 저장됩니다.
+      </p>
+
+      <div class="setting-row">
+        <div class="setting-header">
+          <span class="setting-label">최소 테스트 횟수</span>
+
+          <div class="setting-value">
+            <input
+              type="number"
+              id="min-tests-number"
+              min="1"
+              max="20"
+              value="5"
+              oninput="updateRecommendSetting('tests', this.value)"
+              onchange="updateRecommendSetting('tests', this.value)"
+            >
+            <span>회</span>
+          </div>
+        </div>
+
+        <input
+          type="range"
+          id="min-tests-range"
+          class="setting-slider"
+          min="1"
+          max="20"
+          value="5"
+          oninput="updateRecommendSetting('tests', this.value)"
+        >
+
+        <p class="setting-hint">
+          최소 1회 ~ 최대 20회
+        </p>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-header">
+          <span class="setting-label">최소 정답률</span>
+
+          <div class="setting-value">
+            <input
+              type="number"
+              id="min-rate-number"
+              min="0"
+              max="100"
+              value="90"
+              oninput="updateRecommendSetting('rate', this.value)"
+              onchange="updateRecommendSetting('rate', this.value)"
+            >
+            <span>%</span>
+          </div>
+        </div>
+
+        <input
+          type="range"
+          id="min-rate-range"
+          class="setting-slider"
+          min="0"
+          max="100"
+          value="90"
+          oninput="updateRecommendSetting('rate', this.value)"
+        >
+
+        <p class="setting-hint">
+          최소 0% ~ 최대 100%
+        </p>
+      </div>
+    </div>
+
+    <!-- 삭제 추천 전용 영역 -->
+    <div class="recommended-section">
+      <div class="recommended-header">
+        <div class="recommended-title">🗑️ 정리 후보 단어</div>
+        <div class="recommended-count" id="recommended-count">0개</div>
+      </div>
+
+      <p class="recommended-description">
+        설정한 테스트 횟수와 정답률을 모두 만족한 단어입니다.
+        이미 충분히 익힌 단어인지 확인하고 정리해보세요.
+      </p>
+
+      <ul id="recommended-list" class="recommended-list"></ul>
+    </div>
+
+    <div class="word-list-title">📚 전체 단어 목록</div>
     <ul id="word-list" class="word-list"></ul>
+
   </div>
 
   <div id="tab-test" class="tab-content">
@@ -391,26 +748,81 @@
   const MYWORDS_CSV_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?gid=97182569&single=true&output=csv";
 
-  // 삭제 추천 기준
-  const DELETE_RECOMMEND_MIN_TESTS = 5;
-  const DELETE_RECOMMEND_MIN_RATE = 90;
+  // 삭제 추천 기준: 저장된 설정이 있으면 불러오기
+  let DELETE_RECOMMEND_MIN_TESTS =
+    Number(localStorage.getItem('deleteMinTests')) || 5;
+
+  let DELETE_RECOMMEND_MIN_RATE =
+    localStorage.getItem('deleteMinRate') !== null
+      ? Number(localStorage.getItem('deleteMinRate'))
+      : 90;
 
   let dictionaryData = [];
 
-  let words = (JSON.parse(localStorage.getItem('myWords')) || []).map(item => ({
-    ...item,
-    testedCount: Number(item.testedCount) || 0,
-    correctCount: Number(item.correctCount) || 0
-  }));
+  let words = (JSON.parse(localStorage.getItem('myWords')) || [])
+    .map(item => ({
+      ...item,
+      testedCount: Number(item.testedCount) || 0,
+      correctCount: Number(item.correctCount) || 0
+    }));
 
   let editingId = null;
   let currentQuizList = [];
   let currentQuizIndex = 0;
 
   window.addEventListener('DOMContentLoaded', () => {
+    initRecommendSettings();
     renderWordList();
     loadGoogleSheetData();
   });
+
+  // 삭제 추천 설정 초기화
+  function initRecommendSettings() {
+    document.getElementById('min-tests-number').value =
+      DELETE_RECOMMEND_MIN_TESTS;
+
+    document.getElementById('min-tests-range').value =
+      DELETE_RECOMMEND_MIN_TESTS;
+
+    document.getElementById('min-rate-number').value =
+      DELETE_RECOMMEND_MIN_RATE;
+
+    document.getElementById('min-rate-range').value =
+      DELETE_RECOMMEND_MIN_RATE;
+  }
+
+  // 슬라이더와 숫자 입력창 동기화
+  function updateRecommendSetting(type, value) {
+    if (value === '') return;
+
+    let number = Number(value);
+
+    if (!Number.isFinite(number)) return;
+
+    if (type === 'tests') {
+      number = Math.round(Math.max(1, Math.min(20, number)));
+
+      DELETE_RECOMMEND_MIN_TESTS = number;
+
+      document.getElementById('min-tests-number').value = number;
+      document.getElementById('min-tests-range').value = number;
+
+      localStorage.setItem('deleteMinTests', number);
+    }
+
+    if (type === 'rate') {
+      number = Math.round(Math.max(0, Math.min(100, number)));
+
+      DELETE_RECOMMEND_MIN_RATE = number;
+
+      document.getElementById('min-rate-number').value = number;
+      document.getElementById('min-rate-range').value = number;
+
+      localStorage.setItem('deleteMinRate', number);
+    }
+
+    renderWordList();
+  }
 
   function parseCSVRows(text) {
     const rows = [];
@@ -436,6 +848,7 @@
         cell = '';
       } else if ((char === '\n' || char === '\r') && !inQuotes) {
         if (char === '\r' && next === '\n') i++;
+
         row.push(cell);
 
         if (row.some(value => value.trim() !== '')) {
@@ -477,7 +890,10 @@
         .filter(row => row[0] && row[1])
         .map(row => ({
           eng: row[0].trim(),
-          kor: row[1].split(',').map(value => value.trim()).filter(Boolean)
+          kor: row[1]
+            .split(',')
+            .map(value => value.trim())
+            .filter(Boolean)
         }));
 
       statusEl.textContent =
@@ -495,7 +911,8 @@
 
     button.disabled = true;
     button.textContent = '불러오는 중...';
-    statusEl.textContent = '스프레드시트에서 단어를 가져오고 있습니다.';
+    statusEl.textContent =
+      '스프레드시트에서 단어를 가져오고 있습니다.';
 
     try {
       const response = await fetch(
@@ -661,18 +1078,34 @@
   }
 
   function switchTab(tabName) {
-    document.getElementById('tab-manage').classList.remove('active');
-    document.getElementById('tab-test').classList.remove('active');
-    document.getElementById('tab-manage-btn').classList.remove('active');
-    document.getElementById('tab-test-btn').classList.remove('active');
+    document.getElementById('tab-manage')
+      .classList.remove('active');
+
+    document.getElementById('tab-test')
+      .classList.remove('active');
+
+    document.getElementById('tab-manage-btn')
+      .classList.remove('active');
+
+    document.getElementById('tab-test-btn')
+      .classList.remove('active');
 
     if (tabName === 'manage') {
-      document.getElementById('tab-manage').classList.add('active');
-      document.getElementById('tab-manage-btn').classList.add('active');
+      document.getElementById('tab-manage')
+        .classList.add('active');
+
+      document.getElementById('tab-manage-btn')
+        .classList.add('active');
+
       renderWordList();
+
     } else {
-      document.getElementById('tab-test').classList.add('active');
-      document.getElementById('tab-test-btn').classList.add('active');
+      document.getElementById('tab-test')
+        .classList.add('active');
+
+      document.getElementById('tab-test-btn')
+        .classList.add('active');
+
       startTest();
     }
   }
@@ -704,6 +1137,7 @@
         if (item.id === editingId) {
           return { ...item, english, korean };
         }
+
         return item;
       });
 
@@ -743,12 +1177,20 @@
 
     editingId = id;
 
-    document.getElementById('eng-input').value = wordToEdit.english;
-    document.getElementById('kor-input').value = wordToEdit.korean;
+    document.getElementById('eng-input').value =
+      wordToEdit.english;
 
-    document.getElementById('btn-submit-form').textContent = '단어 수정 완료';
-    document.getElementById('btn-submit-form').style.backgroundColor = '#f39c12';
-    document.getElementById('btn-cancel-edit').style.display = 'block';
+    document.getElementById('kor-input').value =
+      wordToEdit.korean;
+
+    document.getElementById('btn-submit-form').textContent =
+      '단어 수정 완료';
+
+    document.getElementById('btn-submit-form').style.backgroundColor =
+      '#f39c12';
+
+    document.getElementById('btn-cancel-edit').style.display =
+      'block';
 
     document.getElementById('eng-input').focus();
   }
@@ -758,11 +1200,18 @@
 
     document.getElementById('eng-input').value = '';
     document.getElementById('kor-input').value = '';
-    document.getElementById('recommend-box').style.display = 'none';
 
-    document.getElementById('btn-submit-form').textContent = '단어 추가하기';
-    document.getElementById('btn-submit-form').style.backgroundColor = '#2ecc71';
-    document.getElementById('btn-cancel-edit').style.display = 'none';
+    document.getElementById('recommend-box').style.display =
+      'none';
+
+    document.getElementById('btn-submit-form').textContent =
+      '단어 추가하기';
+
+    document.getElementById('btn-submit-form').style.backgroundColor =
+      '#2ecc71';
+
+    document.getElementById('btn-cancel-edit').style.display =
+      'none';
   }
 
   function deleteWord(id) {
@@ -780,7 +1229,7 @@
     localStorage.setItem('myWords', JSON.stringify(words));
   }
 
-  // 단어가 삭제 추천 기준을 만족하는지 확인
+  // 삭제 추천 기준을 만족하는지 확인
   function isDeleteRecommended(item) {
     const tested = Number(item.testedCount) || 0;
     const correct = Number(item.correctCount) || 0;
@@ -796,52 +1245,122 @@
     return rate >= DELETE_RECOMMEND_MIN_RATE;
   }
 
+  // 단어 하나의 목록 항목 생성
+  function createWordItem(item, isRecommended = false) {
+    const tested = Number(item.testedCount) || 0;
+    const correct = Number(item.correctCount) || 0;
+
+    const rate = tested > 0
+      ? Math.round((correct / tested) * 100)
+      : 0;
+
+    const statsText = tested === 0
+      ? '시도 안 함'
+      : `정답률 ${rate}% (${correct}/${tested}회 맞힘)`;
+
+    const li = document.createElement('li');
+
+    li.className = isRecommended
+      ? 'recommended-item'
+      : 'word-item';
+
+    const recommendBadge = isRecommended
+      ? '<div><span class="recommend-delete">✓ 삭제 추천 대상</span></div>'
+      : '';
+
+    li.innerHTML = `
+      <div class="word-info">
+        <div>
+          <span class="eng">${escapeHtml(item.english)}</span>
+          <span class="kor">${escapeHtml(item.korean)}</span>
+        </div>
+        ${recommendBadge}
+        <span class="stats-tag">📊 ${statsText}</span>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn-edit"
+          onclick="startEdit(${item.id})">수정</button>
+
+        <button class="btn-delete"
+          onclick="deleteWord(${item.id})">삭제</button>
+      </div>
+    `;
+
+    return li;
+  }
+
   // 단어 목록 표시
   function renderWordList() {
     const listElement = document.getElementById('word-list');
-    listElement.innerHTML = '';
+    const recommendedList =
+      document.getElementById('recommended-list');
 
-    if (words.length === 0) {
-      listElement.innerHTML =
-        '<li style="text-align:center; color:#999; padding:20px;">저장된 단어가 없습니다. 단어를 추가해보세요!</li>';
+    const countElement =
+      document.getElementById('recommended-count');
+
+    listElement.innerHTML = '';
+    recommendedList.innerHTML = '';
+
+    // 삭제 추천 대상 분류
+    const recommendedWords = words
+      .filter(item => isDeleteRecommended(item))
+      .sort((a, b) => {
+        const rateA = a.testedCount > 0
+          ? a.correctCount / a.testedCount
+          : 0;
+
+        const rateB = b.testedCount > 0
+          ? b.correctCount / b.testedCount
+          : 0;
+
+        return rateB - rateA;
+      });
+
+    // 일반 단어 분류
+    const normalWords = words.filter(item =>
+      !isDeleteRecommended(item)
+    );
+
+    countElement.textContent =
+      `${recommendedWords.length}개`;
+
+    // 추천 단어 표시
+    if (recommendedWords.length === 0) {
+      recommendedList.innerHTML = `
+        <li class="recommended-empty">
+          아직 삭제 추천 대상이 없습니다.<br>
+          단어 시험을 통해 충분히 익힌 단어가 생기면<br>
+          이곳에 자동으로 표시됩니다.
+        </li>
+      `;
+    } else {
+      recommendedWords.forEach(item => {
+        recommendedList.appendChild(
+          createWordItem(item, true)
+        );
+      });
+    }
+
+    // 일반 단어 표시
+    if (normalWords.length === 0) {
+      listElement.innerHTML = `
+        <li style="
+          text-align:center;
+          color:#999;
+          padding:20px;
+          line-height:1.6;
+        ">
+          ${words.length === 0
+            ? '저장된 단어가 없습니다. 단어를 추가해보세요!'
+            : '모든 단어가 삭제 추천 기준을 충족했습니다.'}
+        </li>
+      `;
       return;
     }
 
-    words.forEach(item => {
-      const tested = Number(item.testedCount) || 0;
-      const correct = Number(item.correctCount) || 0;
-      const rate = tested > 0
-        ? Math.round((correct / tested) * 100)
-        : 0;
-
-      const statsText = tested === 0
-        ? '시도 안 함'
-        : `정답률 ${rate}% (${correct}/${tested}회 맞힘)`;
-
-      // 조건을 만족할 때만 삭제 추천 표시
-      const recommendBadge = isDeleteRecommended(item)
-        ? '<span class="recommend-delete">삭제 추천</span>'
-        : '';
-
-      const li = document.createElement('li');
-      li.className = 'word-item';
-
-      li.innerHTML = `
-        <div class="word-info">
-          <div>
-            <span class="eng">${escapeHtml(item.english)}</span>
-            <span class="kor">${escapeHtml(item.korean)}</span>
-            ${recommendBadge}
-          </div>
-          <span class="stats-tag">📊 ${statsText}</span>
-        </div>
-        <div class="action-buttons">
-          <button class="btn-edit" onclick="startEdit(${item.id})">수정</button>
-          <button class="btn-delete" onclick="deleteWord(${item.id})">삭제</button>
-        </div>
-      `;
-
-      listElement.appendChild(li);
+    normalWords.forEach(item => {
+      listElement.appendChild(createWordItem(item));
     });
   }
 
@@ -863,7 +1382,10 @@
       return;
     }
 
-    currentQuizList = [...words].sort(() => Math.random() - 0.5);
+    currentQuizList = [...words].sort(() =>
+      Math.random() - 0.5
+    );
+
     currentQuizIndex = 0;
 
     showNextQuestion();
@@ -876,14 +1398,19 @@
       container.innerHTML = `
         <div class="quiz-card">
           <h2>🎉 모든 시험을 완료했습니다!</h2>
+
           <p style="margin-top:15px; color:#666;">
             총 ${currentQuizList.length}개 단어 테스트 완료
           </p>
-          <button class="btn-submit" style="margin-top:20px;" onclick="startTest()">
+
+          <button class="btn-submit"
+            style="margin-top:20px;"
+            onclick="startTest()">
             다시 시험보기
           </button>
         </div>
       `;
+
       return;
     }
 
@@ -894,8 +1421,12 @@
       <p style="margin-bottom:10px; color:#888;">
         문제 ${currentQuizIndex + 1} / ${currentQuizList.length}
       </p>
+
       <div class="quiz-card">
-        <div class="quiz-word">${escapeHtml(currentWord.english)}</div>
+        <div class="quiz-word">
+          ${escapeHtml(currentWord.english)}
+        </div>
+
         <form onsubmit="checkAnswer(event, ${currentWord.id})">
           <input
             type="text"
@@ -906,13 +1437,23 @@
             autocomplete="off"
             autofocus
           >
+
           <br>
-          <button type="submit" class="btn-submit">확인</button>
-          <button type="button" class="btn-hint" onclick="showHint()">💡 힌트</button>
+
+          <button type="submit" class="btn-submit">
+            확인
+          </button>
+
+          <button type="button" class="btn-hint"
+            onclick="showHint()">
+            💡 힌트
+          </button>
         </form>
+
         <div id="hint-box" class="hint-box">
           초성 힌트: ${escapeHtml(chosung)}
         </div>
+
         <div id="result-msg" class="result-message"></div>
       </div>
     `;
@@ -931,11 +1472,18 @@
   function checkAnswer(e, wordId) {
     e.preventDefault();
 
-    const inputElement = document.getElementById('answer-input');
-    const resultMsg = document.getElementById('result-msg');
+    const inputElement =
+      document.getElementById('answer-input');
+
+    const resultMsg =
+      document.getElementById('result-msg');
+
     const userAnswer = inputElement.value.trim();
 
-    const targetWord = words.find(item => item.id === wordId);
+    const targetWord = words.find(item =>
+      item.id === wordId
+    );
+
     if (!targetWord) return;
 
     const correctAnswer = targetWord.korean;
@@ -946,9 +1494,11 @@
         return {
           ...item,
           testedCount: (item.testedCount || 0) + 1,
-          correctCount: (item.correctCount || 0) + (isCorrect ? 1 : 0)
+          correctCount:
+            (item.correctCount || 0) + (isCorrect ? 1 : 0)
         };
       }
+
       return item;
     });
 
@@ -965,7 +1515,8 @@
 
     } else {
       resultMsg.className = 'result-message wrong';
-      resultMsg.textContent = `❌ 틀렸습니다. (정답: ${correctAnswer})`;
+      resultMsg.textContent =
+        `❌ 틀렸습니다. (정답: ${correctAnswer})`;
 
       setTimeout(() => {
         currentQuizIndex++;
