@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "word-list-shell-v2";
+const CACHE_NAME = "word-list-shell-v3";
 
 const APP_SHELL = [
   "./",
