@@ -45,6 +45,64 @@
     .setting-slider{width:100%;accent-color:#e74c3c;cursor:pointer}
     .setting-hint{font-size:11px;color:#999;margin-top:5px}
 
+    .spelling-setting-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding-top:14px;
+      border-top:1px solid #f0d8d5;
+    }
+    .spelling-setting-label{
+      font-size:14px;
+      font-weight:bold;
+      color:#444;
+      line-height:1.5;
+    }
+    .spelling-setting-description{
+      font-size:11px;
+      color:#999;
+      margin-top:3px;
+      line-height:1.4;
+    }
+    .switch{
+      position:relative;
+      display:inline-block;
+      width:46px;
+      height:25px;
+      flex-shrink:0;
+    }
+    .switch input{
+      opacity:0;
+      width:0;
+      height:0;
+    }
+    .switch-slider{
+      position:absolute;
+      cursor:pointer;
+      inset:0;
+      background:#ccc;
+      border-radius:25px;
+      transition:.25s;
+    }
+    .switch-slider:before{
+      position:absolute;
+      content:"";
+      height:19px;
+      width:19px;
+      left:3px;
+      bottom:3px;
+      background:white;
+      border-radius:50%;
+      transition:.25s;
+    }
+    .switch input:checked+.switch-slider{
+      background:#e74c3c;
+    }
+    .switch input:checked+.switch-slider:before{
+      transform:translateX(21px);
+    }
+
     .recommended-section{margin-top:24px;padding:16px;background:#fff0ef;border:2px solid #e74c3c;border-radius:11px;box-shadow:0 3px 12px rgba(192,57,43,.12)}
     .recommended-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:2px solid #f2c2be;margin-bottom:12px}
     .recommended-title{font-size:18px;font-weight:800;color:#b52b27}
@@ -67,6 +125,17 @@
     .word-info{font-size:15px;min-width:0;overflow-wrap:anywhere}
     .word-info .eng{font-weight:bold;color:#2c3e50;margin-right:8px}.word-info .kor{color:#7f8c8d}
     .stats-tag{display:inline-block;margin-top:4px;font-size:12px;color:#2980b9;background:#ebf5fb;padding:2px 8px;border-radius:12px;font-weight:500}
+    .spelling-tag{
+      display:inline-block;
+      margin-top:4px;
+      margin-left:4px;
+      font-size:11px;
+      color:#16834a;
+      background:#e7f8ee;
+      padding:3px 8px;
+      border-radius:12px;
+      font-weight:600;
+    }
     .action-buttons{display:flex;gap:5px;flex-shrink:0}
     .btn-edit{background:#f39c12;color:white;border:0;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px}
     .btn-delete{background:#e74c3c;color:white;border:0;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px}
@@ -101,8 +170,8 @@
     }
   </style>
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#3498db">
-<link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#3498db">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 <div class="container">
@@ -141,6 +210,7 @@
       <summary>⚙️ 삭제 추천 기준 설정</summary>
       <div class="settings-content">
         <p class="settings-description">아래 기준을 만족하는 단어를 삭제 추천 목록에 표시합니다. 설정은 자동으로 저장됩니다.</p>
+
         <div class="setting-row">
           <div class="setting-header">
             <span class="setting-label">최소 테스트 횟수</span>
@@ -152,6 +222,7 @@
           <input type="range" id="min-tests-range" class="setting-slider" min="1" max="20" value="5" oninput="updateRecommendSetting('tests',this.value)">
           <p class="setting-hint">최소 1회 ~ 최대 20회</p>
         </div>
+
         <div class="setting-row">
           <div class="setting-header">
             <span class="setting-label">최소 정답률</span>
@@ -162,6 +233,18 @@
           </div>
           <input type="range" id="min-rate-range" class="setting-slider" min="0" max="100" value="90" oninput="updateRecommendSetting('rate',this.value)">
           <p class="setting-hint">최소 0% ~ 최대 100%</p>
+        </div>
+
+        <!-- 영어 스펠링 통과 조건 -->
+        <div class="spelling-setting-row">
+          <div>
+            <div class="spelling-setting-label">영어 스펠링 테스트 통과 필수</div>
+            <p class="spelling-setting-description">켜면 스펠링 시험을 한 번 이상 맞힌 단어만 삭제 추천됩니다.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="require-spelling-passed" onchange="updateSpellingRequirement(this.checked)">
+            <span class="switch-slider"></span>
+          </label>
         </div>
       </div>
     </details>
@@ -207,11 +290,16 @@
   let DELETE_RECOMMEND_MIN_TESTS = Number(localStorage.getItem('deleteMinTests')) || 5;
   let DELETE_RECOMMEND_MIN_RATE = localStorage.getItem('deleteMinRate') !== null ? Number(localStorage.getItem('deleteMinRate')) : 90;
 
+  // 스펠링 통과 여부를 삭제 추천 조건에 포함할지 여부
+  let REQUIRE_SPELLING_PASSED = localStorage.getItem('requireSpellingPassed') === 'true';
+
   let dictionaryData = [];
+
   let words = (JSON.parse(localStorage.getItem('myWords')) || []).map(item => ({
     ...item,
     testedCount:Number(item.testedCount)||0,
-    correctCount:Number(item.correctCount)||0
+    correctCount:Number(item.correctCount)||0,
+    spellingPassed:item.spellingPassed===true
   }));
 
   let editingId = null;
@@ -220,6 +308,12 @@
   let randomQuizIndex = 0;
   let randomQuizActive = false;
   let randomQuizLocked = false;
+
+  // 영어 스펠링 시험 상태
+  let spellingQuizList = [];
+  let spellingQuizIndex = 0;
+  let spellingQuizActive = false;
+  let spellingQuizLocked = false;
 
   const DAILY_STORAGE_KEY = 'dailyStudyProgressV2';
   let dailyState = loadDailyState();
@@ -295,6 +389,8 @@
     document.getElementById('min-tests-range').value = DELETE_RECOMMEND_MIN_TESTS;
     document.getElementById('min-rate-number').value = DELETE_RECOMMEND_MIN_RATE;
     document.getElementById('min-rate-range').value = DELETE_RECOMMEND_MIN_RATE;
+
+    document.getElementById('require-spelling-passed').checked = REQUIRE_SPELLING_PASSED;
   }
 
   function updateRecommendSetting(type,value) {
@@ -318,6 +414,13 @@
       localStorage.setItem('deleteMinRate',number);
     }
 
+    renderWordList();
+  }
+
+  // 스펠링 통과 조건 ON/OFF
+  function updateSpellingRequirement(enabled) {
+    REQUIRE_SPELLING_PASSED=!!enabled;
+    localStorage.setItem('requireSpellingPassed',String(REQUIRE_SPELLING_PASSED));
     renderWordList();
   }
 
@@ -424,7 +527,8 @@
           english,
           korean,
           testedCount:Math.max(0,Number(row[ti])||0),
-          correctCount:Math.max(0,Number(row[ci])||0)
+          correctCount:Math.max(0,Number(row[ci])||0),
+          spellingPassed:false
         });
 
         existing.add(english.toLowerCase());
@@ -538,7 +642,8 @@
         english,
         korean,
         testedCount:0,
-        correctCount:0
+        correctCount:0,
+        spellingPassed:false
       });
 
       engInput.value='';
@@ -604,6 +709,8 @@
 
     if(tested<DELETE_RECOMMEND_MIN_TESTS)return false;
 
+    if(REQUIRE_SPELLING_PASSED && item.spellingPassed!==true)return false;
+
     return (correct/tested)*100>=DELETE_RECOMMEND_MIN_RATE;
   }
 
@@ -645,6 +752,10 @@
     const rate=tested>0?Math.round(correct/tested*100):0;
     const stats=tested===0?'시도 안 함':`정답률 ${rate}% (${correct}/${tested}회 맞힘)`;
 
+    const spellingTag=item.spellingPassed===true
+      ?'<span class="spelling-tag">✓ 스펠링 통과</span>'
+      :'';
+
     const li=document.createElement('li');
     li.className=isRecommended?'recommended-item':'word-item';
 
@@ -656,6 +767,7 @@
         </div>
         ${isRecommended?'<div><span class="recommend-delete">✓ 삭제 추천 대상</span></div>':''}
         <span class="stats-tag">📊 ${stats}</span>
+        ${spellingTag}
       </div>
       <div class="action-buttons">
         <button class="btn-edit" onclick="startEdit(${Number(item.id)})">수정</button>
@@ -738,6 +850,9 @@
   }
 
   function renderTestMenu() {
+    // 스펠링 시험 화면을 벗어나면 진행 상태를 종료
+    spellingQuizActive=false;
+
     const container=document.getElementById('test-container');
 
     let dailyDescription='오늘의 취약 단어를 최대 20개씩 묶어 단계별로 학습합니다.';
@@ -767,6 +882,12 @@
         <h3>무한 랜덤 시험</h3>
         <p>전체 단어를 무작위 순서로 계속 반복합니다. 한 바퀴가 끝나면 다시 섞어서 출제하며, 종료할 때까지 이어집니다.</p>
         <button onclick="startInfiniteQuiz()">무한 랜덤 시험 시작</button>
+      </div>
+
+      <div class="mode-card">
+        <h3>영어 스펠링 시험</h3>
+        <p>한글 뜻을 보고 알맞은 영어 단어를 입력합니다. 전체 단어를 무작위 순서로 반복하며, 한 번이라도 정확히 맞힌 단어는 통과 처리됩니다.</p>
+        <button onclick="startSpellingQuiz()">영어 스펠링 시험 시작</button>
       </div>
 
       <div class="mode-card">
@@ -805,6 +926,41 @@
       <button class="secondary-btn" onclick="renderTestMenu()">시험 모드로 돌아가기</button>`;
 
     document.getElementById('active-quiz-form').addEventListener('submit',onSubmitFunction);
+    document.getElementById('answer-input').focus();
+  }
+
+  // 영어 스펠링 시험 전용 문제 화면
+  function renderSpellingQuestion(word,position,total) {
+    const container=document.getElementById('test-container');
+
+    container.innerHTML=`
+      <p style="margin-bottom:10px;color:#888">영어 스펠링 시험 · 문제 ${position}/${total}</p>
+
+      <div class="quiz-card">
+        <div class="small-note" style="margin-bottom:10px">다음 뜻에 해당하는 영어 단어를 입력하세요.</div>
+        <div class="quiz-word">${escapeHtml(word.korean)}</div>
+
+        <form id="active-quiz-form">
+          <input
+            type="text"
+            id="answer-input"
+            class="test-input"
+            placeholder="영어 스펠링을 입력하세요"
+            required
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+          >
+          <br>
+          <button type="submit" class="btn-submit">확인</button>
+        </form>
+
+        <div id="result-msg" class="result-message"></div>
+      </div>
+
+      <button class="secondary-btn" onclick="renderTestMenu()">시험 모드로 돌아가기</button>`;
+
+    document.getElementById('active-quiz-form').addEventListener('submit',checkSpellingAnswer);
     document.getElementById('answer-input').focus();
   }
 
@@ -893,6 +1049,105 @@
       }
 
       showInfiniteQuestion();
+    },correct?850:1700);
+  }
+
+  // 영어 스펠링 시험
+  function startSpellingQuiz() {
+    if(!words.length){
+      document.getElementById('test-container').innerHTML='<p style="color:#666">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>';
+      return;
+    }
+
+    spellingQuizList=shuffle(words.map(w=>w.id));
+    spellingQuizIndex=0;
+    spellingQuizActive=true;
+    spellingQuizLocked=false;
+
+    showSpellingQuestion();
+  }
+
+  function showSpellingQuestion() {
+    if(!spellingQuizActive)return;
+
+    // 삭제된 단어는 시험 목록에서 제외
+    spellingQuizList=spellingQuizList.filter(id=>words.some(w=>w.id===id));
+
+    if(!words.length){
+      spellingQuizActive=false;
+      renderTestMenu();
+      return;
+    }
+
+    // 한 바퀴가 끝나면 전체 단어를 다시 섞음
+    if(spellingQuizIndex>=spellingQuizList.length){
+      spellingQuizList=shuffle(words.map(w=>w.id));
+      spellingQuizIndex=0;
+    }
+
+    const word=words.find(w=>w.id===spellingQuizList[spellingQuizIndex]);
+
+    if(!word){
+      spellingQuizIndex++;
+      showSpellingQuestion();
+      return;
+    }
+
+    renderSpellingQuestion(
+      word,
+      spellingQuizIndex+1,
+      spellingQuizList.length
+    );
+  }
+
+  function checkSpellingAnswer(e) {
+    e.preventDefault();
+
+    if(!spellingQuizActive||spellingQuizLocked)return;
+    spellingQuizLocked=true;
+
+    const wordId=spellingQuizList[spellingQuizIndex];
+    const input=document.getElementById('answer-input');
+    const userAnswer=input.value.trim();
+    const target=words.find(w=>w.id===wordId);
+
+    if(!target){
+      spellingQuizLocked=false;
+      spellingQuizIndex++;
+      showSpellingQuestion();
+      return;
+    }
+
+    // 대소문자는 구분하지 않지만 철자는 정확히 일치해야 함
+    const correct=userAnswer.toLowerCase()===target.english.trim().toLowerCase();
+
+    if(correct){
+      // 한 번 통과한 기록은 이후 오답을 입력해도 유지
+      if(target.spellingPassed!==true){
+        words=words.map(item=>item.id===wordId
+          ?{...item,spellingPassed:true}
+          :item
+        );
+
+        saveWords();
+        renderWordList();
+      }
+    }
+
+    showAnswerFeedback(correct,target.english);
+
+    setTimeout(()=>{
+      if(!spellingQuizActive)return;
+
+      spellingQuizIndex++;
+      spellingQuizLocked=false;
+
+      if(spellingQuizIndex>=spellingQuizList.length){
+        spellingQuizList=shuffle(words.map(w=>w.id));
+        spellingQuizIndex=0;
+      }
+
+      showSpellingQuestion();
     },correct?850:1700);
   }
 
@@ -1252,13 +1507,14 @@
       </div>`;
   }
 </script>
-  <script>
+
+<script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./service-worker.js")
         .catch(error => console.error("앱 오프라인 설정 실패:", error));
     });
   }
-  </script>
+</script>
 </body>
 </html>
