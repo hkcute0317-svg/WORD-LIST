@@ -212,7 +212,7 @@
       min-height: 18px;
     }
 
-    /* 삭제 추천 설정 영역 */
+    /* 삭제 추천 설정 */
     .recommend-settings {
       margin-top: 22px;
       padding: 17px;
@@ -290,7 +290,7 @@
       margin-top: 5px;
     }
 
-    /* 삭제 추천 전용 영역 */
+    /* 삭제 추천 영역 */
     .recommended-section {
       margin-top: 24px;
       padding: 16px;
@@ -472,6 +472,126 @@
       background-color: #c0392b;
     }
 
+    /* 시험 메뉴 및 하루 학습 */
+    .daily-study-card {
+      background: #f0f7ff;
+      border: 2px solid #b9d9f5;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .daily-study-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #24649a;
+      margin-bottom: 8px;
+    }
+
+    .daily-study-description {
+      font-size: 13px;
+      color: #5d7183;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .daily-progress-area {
+      margin-bottom: 15px;
+    }
+
+    .daily-progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #365a78;
+      margin-bottom: 7px;
+    }
+
+    .daily-progress-track {
+      width: 100%;
+      height: 11px;
+      background: #dceaf5;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .daily-progress-fill {
+      height: 100%;
+      width: 0;
+      background: #3498db;
+      border-radius: 20px;
+      transition: width 0.25s;
+    }
+
+    .daily-info {
+      font-size: 12px;
+      color: #6d8294;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .btn-daily {
+      width: 100%;
+      padding: 13px;
+      background: #2980b9;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-daily:hover {
+      background: #216a9b;
+    }
+
+    .btn-daily:disabled {
+      background: #8ca9bd;
+      cursor: default;
+    }
+
+    .full-test-card {
+      background: #f8f9fa;
+      border: 1px solid #e5e8eb;
+      border-radius: 10px;
+      padding: 17px;
+      text-align: left;
+    }
+
+    .full-test-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: #34495e;
+      margin-bottom: 7px;
+    }
+
+    .full-test-description {
+      font-size: 13px;
+      color: #7f8c8d;
+      line-height: 1.5;
+      margin-bottom: 13px;
+    }
+
+    .btn-full-test {
+      width: 100%;
+      padding: 11px;
+      background: #687782;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-full-test:hover {
+      background: #52616b;
+    }
+
     .test-box {
       text-align: center;
       padding: 20px 0;
@@ -490,6 +610,7 @@
       font-weight: bold;
       color: #2c3e50;
       margin-bottom: 15px;
+      overflow-wrap: anywhere;
     }
 
     .test-input {
@@ -550,6 +671,17 @@
       color: #e74c3c;
     }
 
+    .quiz-mode-label {
+      display: inline-block;
+      padding: 5px 10px;
+      margin-bottom: 12px;
+      border-radius: 20px;
+      background: #eaf4fc;
+      color: #2874a6;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
     @media (max-width: 480px) {
       body {
         padding: 10px;
@@ -570,6 +702,22 @@
 
       .recommended-title {
         font-size: 16px;
+      }
+
+      .quiz-card {
+        padding: 22px 14px;
+      }
+
+      .quiz-word {
+        font-size: 27px;
+      }
+
+      .test-input {
+        width: 100%;
+      }
+
+      .btn-hint {
+        margin-left: 3px;
       }
     }
   </style>
@@ -677,9 +825,7 @@
           oninput="updateRecommendSetting('tests', this.value)"
         >
 
-        <p class="setting-hint">
-          최소 1회 ~ 최대 20회
-        </p>
+        <p class="setting-hint">최소 1회 ~ 최대 20회</p>
       </div>
 
       <div class="setting-row">
@@ -710,9 +856,7 @@
           oninput="updateRecommendSetting('rate', this.value)"
         >
 
-        <p class="setting-hint">
-          최소 0% ~ 최대 100%
-        </p>
+        <p class="setting-hint">최소 0% ~ 최대 100%</p>
       </div>
     </div>
 
@@ -748,7 +892,11 @@
   const MYWORDS_CSV_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?gid=97182569&single=true&output=csv";
 
-  // 삭제 추천 기준: 저장된 설정이 있으면 불러오기
+  // 하루 학습 설정
+  const DAILY_GOAL = 20;
+  const DAILY_STORAGE_KEY = 'dailyStudyState';
+
+  // 삭제 추천 기준
   let DELETE_RECOMMEND_MIN_TESTS =
     Number(localStorage.getItem('deleteMinTests')) || 5;
 
@@ -767,8 +915,15 @@
     }));
 
   let editingId = null;
+
+  // 기존 전체 시험용 변수
   let currentQuizList = [];
   let currentQuizIndex = 0;
+  let fullTestAnswerLocked = false;
+
+  // 하루 학습용 변수
+  let dailyStudyState = loadDailyStudyState();
+  let dailyAnswerLocked = false;
 
   window.addEventListener('DOMContentLoaded', () => {
     initRecommendSettings();
@@ -776,7 +931,10 @@
     loadGoogleSheetData();
   });
 
-  // 삭제 추천 설정 초기화
+  // =========================
+  // 삭제 추천 설정
+  // =========================
+
   function initRecommendSettings() {
     document.getElementById('min-tests-number').value =
       DELETE_RECOMMEND_MIN_TESTS;
@@ -791,7 +949,6 @@
       DELETE_RECOMMEND_MIN_RATE;
   }
 
-  // 슬라이더와 숫자 입력창 동기화
   function updateRecommendSetting(type, value) {
     if (value === '') return;
 
@@ -823,6 +980,10 @@
 
     renderWordList();
   }
+
+  // =========================
+  // CSV 및 구글 스프레드시트
+  // =========================
 
   function parseCSVRows(text) {
     const rows = [];
@@ -1012,6 +1173,10 @@
     }
   }
 
+  // =========================
+  // 초성 및 사전 추천
+  // =========================
+
   function getChosung(str) {
     const CHOSUNG_LIST = [
       'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ',
@@ -1077,6 +1242,10 @@
     }
   }
 
+  // =========================
+  // 탭 전환
+  // =========================
+
   function switchTab(tabName) {
     document.getElementById('tab-manage')
       .classList.remove('active');
@@ -1106,9 +1275,13 @@
       document.getElementById('tab-test-btn')
         .classList.add('active');
 
-      startTest();
+      renderTestMenu();
     }
   }
+
+  // =========================
+  // 단어 추가 / 수정 / 삭제
+  // =========================
 
   function handleFormSubmit(e) {
     e.preventDefault();
@@ -1229,7 +1402,10 @@
     localStorage.setItem('myWords', JSON.stringify(words));
   }
 
-  // 삭제 추천 기준을 만족하는지 확인
+  // =========================
+  // 삭제 추천 목록
+  // =========================
+
   function isDeleteRecommended(item) {
     const tested = Number(item.testedCount) || 0;
     const correct = Number(item.correctCount) || 0;
@@ -1245,7 +1421,6 @@
     return rate >= DELETE_RECOMMEND_MIN_RATE;
   }
 
-  // 단어 하나의 목록 항목 생성
   function createWordItem(item, isRecommended = false) {
     const tested = Number(item.testedCount) || 0;
     const correct = Number(item.correctCount) || 0;
@@ -1280,17 +1455,16 @@
 
       <div class="action-buttons">
         <button class="btn-edit"
-          onclick="startEdit(${item.id})">수정</button>
+          onclick="startEdit(${Number(item.id)})">수정</button>
 
         <button class="btn-delete"
-          onclick="deleteWord(${item.id})">삭제</button>
+          onclick="deleteWord(${Number(item.id)})">삭제</button>
       </div>
     `;
 
     return li;
   }
 
-  // 단어 목록 표시
   function renderWordList() {
     const listElement = document.getElementById('word-list');
     const recommendedList =
@@ -1302,7 +1476,6 @@
     listElement.innerHTML = '';
     recommendedList.innerHTML = '';
 
-    // 삭제 추천 대상 분류
     const recommendedWords = words
       .filter(item => isDeleteRecommended(item))
       .sort((a, b) => {
@@ -1317,7 +1490,6 @@
         return rateB - rateA;
       });
 
-    // 일반 단어 분류
     const normalWords = words.filter(item =>
       !isDeleteRecommended(item)
     );
@@ -1325,7 +1497,6 @@
     countElement.textContent =
       `${recommendedWords.length}개`;
 
-    // 추천 단어 표시
     if (recommendedWords.length === 0) {
       recommendedList.innerHTML = `
         <li class="recommended-empty">
@@ -1342,7 +1513,6 @@
       });
     }
 
-    // 일반 단어 표시
     if (normalWords.length === 0) {
       listElement.innerHTML = `
         <li style="
@@ -1373,61 +1543,288 @@
       .replace(/'/g, "&#039;");
   }
 
-  function startTest() {
-    const container = document.getElementById('test-container');
+  // =========================
+  // 하루 학습
+  // =========================
 
-    if (words.length === 0) {
-      container.innerHTML =
-        '<p style="color:#666;">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>';
-      return;
-    }
+  // 사용자의 기기 기준 날짜
+  function getLocalDateString() {
+    const now = new Date();
 
-    currentQuizList = [...words].sort(() =>
-      Math.random() - 0.5
-    );
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
 
-    currentQuizIndex = 0;
-
-    showNextQuestion();
+    return `${year}-${month}-${day}`;
   }
 
-  function showNextQuestion() {
+  // 저장된 하루 학습 상태 불러오기
+  function loadDailyStudyState() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(DAILY_STORAGE_KEY)
+      );
+
+      if (!saved || saved.date !== getLocalDateString()) {
+        return null;
+      }
+
+      if (!Array.isArray(saved.ids)) {
+        return null;
+      }
+
+      return {
+        date: saved.date,
+        ids: saved.ids,
+        index: Math.max(0, Number(saved.index) || 0),
+        answered: Math.max(0, Number(saved.answered) || 0),
+        correct: Math.max(0, Number(saved.correct) || 0),
+        completed: Boolean(saved.completed)
+      };
+
+    } catch (error) {
+      console.error('하루 학습 데이터 불러오기 실패:', error);
+      return null;
+    }
+  }
+
+  function saveDailyStudyState() {
+    if (!dailyStudyState) return;
+
+    localStorage.setItem(
+      DAILY_STORAGE_KEY,
+      JSON.stringify(dailyStudyState)
+    );
+  }
+
+  // 취약 단어 선정
+  function selectWeakWords() {
+    return [...words]
+      .sort((a, b) => {
+        const testedA = Number(a.testedCount) || 0;
+        const testedB = Number(b.testedCount) || 0;
+
+        const correctA = Number(a.correctCount) || 0;
+        const correctB = Number(b.correctCount) || 0;
+
+        const rateA = testedA > 0
+          ? correctA / testedA
+          : 0;
+
+        const rateB = testedB > 0
+          ? correctB / testedB
+          : 0;
+
+        // 정답률이 낮은 단어 우선
+        if (rateA !== rateB) {
+          return rateA - rateB;
+        }
+
+        // 정답률이 같으면 테스트 횟수가 적은 단어 우선
+        if (testedA !== testedB) {
+          return testedA - testedB;
+        }
+
+        return 0;
+      })
+      .slice(0, DAILY_GOAL);
+  }
+
+  // 오늘의 학습 세션 생성
+  function createDailyStudyState() {
+    const selectedWords = selectWeakWords();
+
+    dailyStudyState = {
+      date: getLocalDateString(),
+      ids: selectedWords.map(word => word.id),
+      index: 0,
+      answered: 0,
+      correct: 0,
+      completed: selectedWords.length === 0
+    };
+
+    saveDailyStudyState();
+  }
+
+  // 하루 학습 메뉴 화면
+  function renderTestMenu() {
     const container = document.getElementById('test-container');
 
-    if (currentQuizIndex >= currentQuizList.length) {
-      container.innerHTML = `
-        <div class="quiz-card">
-          <h2>🎉 모든 시험을 완료했습니다!</h2>
+    // 날짜가 바뀌었다면 새 학습을 준비
+    if (
+      dailyStudyState &&
+      dailyStudyState.date !== getLocalDateString()
+    ) {
+      dailyStudyState = null;
+    }
 
-          <p style="margin-top:15px; color:#666;">
-            총 ${currentQuizList.length}개 단어 테스트 완료
-          </p>
+    const hasTodaySession = Boolean(dailyStudyState);
+    const total = hasTodaySession
+      ? dailyStudyState.ids.length
+      : Math.min(words.length, DAILY_GOAL);
 
-          <button class="btn-submit"
-            style="margin-top:20px;"
-            onclick="startTest()">
-            다시 시험보기
-          </button>
+    const answered = hasTodaySession
+      ? dailyStudyState.answered
+      : 0;
+
+    const progress = total > 0
+      ? Math.min(100, Math.round((answered / total) * 100))
+      : 0;
+
+    let dailyButtonText = '하루 학습 시작하기';
+    let dailyButtonDisabled = false;
+
+    if (hasTodaySession && dailyStudyState.completed) {
+      dailyButtonText = '오늘 학습 완료';
+      dailyButtonDisabled = true;
+    } else if (hasTodaySession && dailyStudyState.answered > 0) {
+      dailyButtonText = '오늘 학습 이어하기';
+    }
+
+    const dailyDescription = words.length === 0
+      ? '먼저 단어 관리에서 단어를 추가해주세요.'
+      : `취약 단어 ${DAILY_GOAL}개를 우선 선정합니다. 정답률이 낮은 단어부터 학습합니다.`;
+
+    container.innerHTML = `
+      <div class="daily-study-card">
+        <div class="daily-study-title">📅 오늘의 학습</div>
+
+        <p class="daily-study-description">
+          ${dailyDescription}
+        </p>
+
+        <div class="daily-progress-area">
+          <div class="daily-progress-label">
+            <span>오늘의 진행 상황</span>
+            <span>${answered} / ${total}개</span>
+          </div>
+
+          <div class="daily-progress-track">
+            <div class="daily-progress-fill"
+              style="width:${progress}%"></div>
+          </div>
         </div>
-      `;
 
+        <p class="daily-info">
+          하루 목표 ${DAILY_GOAL}개 · 선정 방식: 취약 단어 우선<br>
+          ${words.length < DAILY_GOAL && words.length > 0
+            ? `현재 등록된 단어가 ${words.length}개이므로 모든 단어를 선정합니다.`
+            : '오늘 선정된 단어는 날짜가 바뀌기 전까지 유지됩니다.'}
+        </p>
+
+        <button
+          class="btn-daily"
+          onclick="startDailyStudy()"
+          ${dailyButtonDisabled || words.length === 0 ? 'disabled' : ''}
+        >
+          ${dailyButtonText}
+        </button>
+
+        ${hasTodaySession && dailyStudyState.completed
+          ? '<p class="daily-info" style="margin-top:12px; margin-bottom:0;">오늘의 학습을 모두 마쳤습니다. 내일 새로운 단어가 선정됩니다.</p>'
+          : ''}
+      </div>
+
+      <div class="full-test-card">
+        <div class="full-test-title">📝 전체 단어 시험</div>
+
+        <p class="full-test-description">
+          하루 학습과 별개로 등록된 모든 단어를 무작위 순서로 시험합니다.
+        </p>
+
+        <button class="btn-full-test" onclick="startTest()">
+          전체 단어 시험 보기
+        </button>
+      </div>
+    `;
+  }
+
+  // 하루 학습 시작 또는 이어하기
+  function startDailyStudy() {
+    if (!dailyStudyState) {
+      createDailyStudyState();
+    }
+
+    if (!dailyStudyState || dailyStudyState.ids.length === 0) {
+      renderTestMenu();
       return;
     }
 
-    const currentWord = currentQuizList[currentQuizIndex];
+    if (dailyStudyState.completed) {
+      renderDailyCompletion();
+      return;
+    }
+
+    dailyAnswerLocked = false;
+    showDailyQuestion();
+  }
+
+  // 현재 하루 학습 문제 표시
+  function showDailyQuestion() {
+    const container = document.getElementById('test-container');
+
+    if (!dailyStudyState) {
+      renderTestMenu();
+      return;
+    }
+
+    // 삭제된 단어가 있으면 건너뛰기
+    while (dailyStudyState.index < dailyStudyState.ids.length) {
+      const currentId = dailyStudyState.ids[dailyStudyState.index];
+
+      const exists = words.some(word => word.id === currentId);
+
+      if (exists) break;
+
+      dailyStudyState.index++;
+      saveDailyStudyState();
+    }
+
+    if (dailyStudyState.index >= dailyStudyState.ids.length) {
+      dailyStudyState.completed = true;
+      saveDailyStudyState();
+      renderDailyCompletion();
+      return;
+    }
+
+    const currentId = dailyStudyState.ids[dailyStudyState.index];
+
+    const currentWord = words.find(word =>
+      word.id === currentId
+    );
+
+    if (!currentWord) {
+      dailyStudyState.index++;
+      saveDailyStudyState();
+      showDailyQuestion();
+      return;
+    }
+
+    dailyAnswerLocked = false;
+
     const chosung = getChosung(currentWord.korean);
+    const total = dailyStudyState.ids.length;
 
     container.innerHTML = `
+      <span class="quiz-mode-label">오늘의 학습</span>
+
       <p style="margin-bottom:10px; color:#888;">
-        문제 ${currentQuizIndex + 1} / ${currentQuizList.length}
+        문제 ${dailyStudyState.index + 1} / ${total}
       </p>
+
+      <div class="daily-progress-area">
+        <div class="daily-progress-track">
+          <div class="daily-progress-fill"
+            style="width:${Math.round((dailyStudyState.index / total) * 100)}%"></div>
+        </div>
+      </div>
 
       <div class="quiz-card">
         <div class="quiz-word">
           ${escapeHtml(currentWord.english)}
         </div>
 
-        <form onsubmit="checkAnswer(event, ${currentWord.id})">
+        <form onsubmit="checkDailyAnswer(event, ${Number(currentWord.id)})">
           <input
             type="text"
             id="answer-input"
@@ -1456,21 +1853,21 @@
 
         <div id="result-msg" class="result-message"></div>
       </div>
+
+      <button class="btn-full-test" onclick="renderTestMenu()">
+        시험 메뉴로 돌아가기
+      </button>
     `;
 
     document.getElementById('answer-input').focus();
   }
 
-  function showHint() {
-    const hintBox = document.getElementById('hint-box');
-
-    if (hintBox) {
-      hintBox.style.display = 'block';
-    }
-  }
-
-  function checkAnswer(e, wordId) {
+  // 하루 학습 정답 확인
+  function checkDailyAnswer(e, wordId) {
     e.preventDefault();
+
+    if (dailyAnswerLocked) return;
+    dailyAnswerLocked = true;
 
     const inputElement =
       document.getElementById('answer-input');
@@ -1484,7 +1881,264 @@
       item.id === wordId
     );
 
-    if (!targetWord) return;
+    if (!targetWord) {
+      dailyAnswerLocked = false;
+      showDailyQuestion();
+      return;
+    }
+
+    const correctAnswer = targetWord.korean;
+    const isCorrect = userAnswer === correctAnswer;
+
+    // 기존 단어 통계 업데이트
+    words = words.map(item => {
+      if (item.id === wordId) {
+        return {
+          ...item,
+          testedCount: (item.testedCount || 0) + 1,
+          correctCount:
+            (item.correctCount || 0) + (isCorrect ? 1 : 0)
+        };
+      }
+
+      return item;
+    });
+
+    saveWords();
+
+    // 하루 학습 진행 상황 저장
+    dailyStudyState.answered++;
+
+    if (isCorrect) {
+      dailyStudyState.correct++;
+    }
+
+    // 다음 문제 인덱스를 즉시 저장해 새로고침 시 중복 방지
+    dailyStudyState.index++;
+
+    if (dailyStudyState.index >= dailyStudyState.ids.length) {
+      dailyStudyState.completed = true;
+    }
+
+    saveDailyStudyState();
+
+    if (isCorrect) {
+      resultMsg.className = 'result-message correct';
+      resultMsg.textContent = '⭕ 정답입니다!';
+
+    } else {
+      resultMsg.className = 'result-message wrong';
+      resultMsg.textContent =
+        `❌ 틀렸습니다. (정답: ${correctAnswer})`;
+    }
+
+    const delay = isCorrect ? 1000 : 2000;
+
+    setTimeout(() => {
+      if (dailyStudyState.completed) {
+        renderDailyCompletion();
+      } else {
+        showDailyQuestion();
+      }
+    }, delay);
+  }
+
+  // 하루 학습 완료 화면
+  function renderDailyCompletion() {
+    const container = document.getElementById('test-container');
+
+    if (!dailyStudyState) {
+      renderTestMenu();
+      return;
+    }
+
+    const total = dailyStudyState.ids.length;
+    const answered = dailyStudyState.answered;
+    const correct = dailyStudyState.correct;
+
+    const rate = answered > 0
+      ? Math.round((correct / answered) * 100)
+      : 0;
+
+    container.innerHTML = `
+      <div class="quiz-card">
+        <h2>🎉 오늘의 학습 완료!</h2>
+
+        <p style="margin-top:18px; color:#666; line-height:1.8;">
+          오늘 선정된 ${total}개 단어의 학습을 마쳤습니다.
+        </p>
+
+        <div style="
+          margin:22px 0;
+          padding:18px;
+          background:#fff;
+          border-radius:9px;
+          border:1px solid #e5e8eb;
+          line-height:2;
+        ">
+          <div>학습한 단어: <strong>${answered}개</strong></div>
+          <div>정답: <strong style="color:#27ae60;">${correct}개</strong></div>
+          <div>오답: <strong style="color:#e74c3c;">${answered - correct}개</strong></div>
+          <div>정답률: <strong>${rate}%</strong></div>
+        </div>
+
+        <p style="font-size:13px; color:#888; line-height:1.6;">
+          오늘의 학습 기록은 저장되었습니다.<br>
+          내일 새로운 취약 단어가 선정됩니다.
+        </p>
+
+        <button class="btn-submit"
+          style="margin-top:20px;"
+          onclick="renderTestMenu()">
+          시험 메뉴로 돌아가기
+        </button>
+      </div>
+    `;
+  }
+
+  // =========================
+  // 기존 전체 단어 시험
+  // =========================
+
+  function startTest() {
+    const container = document.getElementById('test-container');
+
+    if (words.length === 0) {
+      container.innerHTML =
+        '<p style="color:#666;">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>';
+      return;
+    }
+
+    currentQuizList = [...words].sort(() =>
+      Math.random() - 0.5
+    );
+
+    currentQuizIndex = 0;
+    fullTestAnswerLocked = false;
+
+    showNextQuestion();
+  }
+
+  function showNextQuestion() {
+    const container = document.getElementById('test-container');
+
+    if (currentQuizIndex >= currentQuizList.length) {
+      container.innerHTML = `
+        <div class="quiz-card">
+          <h2>🎉 모든 시험을 완료했습니다!</h2>
+
+          <p style="margin-top:15px; color:#666;">
+            총 ${currentQuizList.length}개 단어 테스트 완료
+          </p>
+
+          <button class="btn-submit"
+            style="margin-top:20px;"
+            onclick="startTest()">
+            다시 시험보기
+          </button>
+
+          <button class="btn-full-test"
+            style="margin-top:10px;"
+            onclick="renderTestMenu()">
+            시험 메뉴로 돌아가기
+          </button>
+        </div>
+      `;
+
+      return;
+    }
+
+    const currentWord = currentQuizList[currentQuizIndex];
+    const chosung = getChosung(currentWord.korean);
+
+    fullTestAnswerLocked = false;
+
+    container.innerHTML = `
+      <span class="quiz-mode-label">전체 단어 시험</span>
+
+      <p style="margin-bottom:10px; color:#888;">
+        문제 ${currentQuizIndex + 1} / ${currentQuizList.length}
+      </p>
+
+      <div class="quiz-card">
+        <div class="quiz-word">
+          ${escapeHtml(currentWord.english)}
+        </div>
+
+        <form onsubmit="checkAnswer(event, ${Number(currentWord.id)})">
+          <input
+            type="text"
+            id="answer-input"
+            class="test-input"
+            placeholder="한글 뜻을 입력하세요"
+            required
+            autocomplete="off"
+            autofocus
+          >
+
+          <br>
+
+          <button type="submit" class="btn-submit">
+            확인
+          </button>
+
+          <button type="button" class="btn-hint"
+            onclick="showHint()">
+            💡 힌트
+          </button>
+        </form>
+
+        <div id="hint-box" class="hint-box">
+          초성 힌트: ${escapeHtml(chosung)}
+        </div>
+
+        <div id="result-msg" class="result-message"></div>
+      </div>
+
+      <button class="btn-full-test" onclick="renderTestMenu()">
+        시험 메뉴로 돌아가기
+      </button>
+    `;
+
+    document.getElementById('answer-input').focus();
+  }
+
+  // =========================
+  // 공통 힌트 및 전체 시험 정답 처리
+  // =========================
+
+  function showHint() {
+    const hintBox = document.getElementById('hint-box');
+
+    if (hintBox) {
+      hintBox.style.display = 'block';
+    }
+  }
+
+  function checkAnswer(e, wordId) {
+    e.preventDefault();
+
+    if (fullTestAnswerLocked) return;
+    fullTestAnswerLocked = true;
+
+    const inputElement =
+      document.getElementById('answer-input');
+
+    const resultMsg =
+      document.getElementById('result-msg');
+
+    const userAnswer = inputElement.value.trim();
+
+    const targetWord = words.find(item =>
+      item.id === wordId
+    );
+
+    if (!targetWord) {
+      fullTestAnswerLocked = false;
+      currentQuizIndex++;
+      showNextQuestion();
+      return;
+    }
 
     const correctAnswer = targetWord.korean;
     const isCorrect = userAnswer === correctAnswer;
@@ -1508,21 +2162,18 @@
       resultMsg.className = 'result-message correct';
       resultMsg.textContent = '⭕ 정답입니다!';
 
-      setTimeout(() => {
-        currentQuizIndex++;
-        showNextQuestion();
-      }, 1000);
-
     } else {
       resultMsg.className = 'result-message wrong';
       resultMsg.textContent =
         `❌ 틀렸습니다. (정답: ${correctAnswer})`;
-
-      setTimeout(() => {
-        currentQuizIndex++;
-        showNextQuestion();
-      }, 2000);
     }
+
+    const delay = isCorrect ? 1000 : 2000;
+
+    setTimeout(() => {
+      currentQuizIndex++;
+      showNextQuestion();
+    }, delay);
   }
 </script>
 
