@@ -4,57 +4,57 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>나만의 단어장</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#3498db">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f4f7f6;color:#333;display:flex;justify-content:center;padding:20px}
     .container{background:#fff;width:100%;max-width:600px;padding:25px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1);position:relative}
+    button{border:0;border-radius:6px;cursor:pointer;font-weight:bold}
 
+    /* 헤더 & 메뉴 */
     .header-bar{display:flex;justify-content:center;align-items:center;position:relative;margin-bottom:16px}
     .header-bar h1{color:#2c3e50;font-size:26px}
     .menu-wrapper{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-    .btn-more{background:none;border:0;font-size:22px;color:#555;cursor:pointer;padding:4px 10px;border-radius:6px;transition:.2s;line-height:1}
+    .btn-more{background:none;font-size:22px;color:#555;padding:4px 10px;line-height:1}
     .btn-more:hover{background:#f0f2f5;color:#2c3e50}
     .dropdown-menu{position:absolute;right:0;top:115%;background:#fff;border:1px solid #e1e4e8;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.12);min-width:165px;z-index:200;display:none;overflow:hidden}
     .dropdown-menu.open{display:block}
-    .dropdown-menu button{width:100%;padding:12px 15px;border:0;background:#fff;text-align:left;font-size:14px;color:#333;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f3f5}
+    .dropdown-menu button{width:100%;padding:12px 15px;border-radius:0;background:#fff;text-align:left;font-size:14px;font-weight:normal;color:#333;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f3f5}
     .dropdown-menu button:last-child{border-bottom:0}
     .dropdown-menu button:hover{background:#f8f9fa;color:#2980b9;font-weight:bold}
-    .trash-badge{background:#e74c3c;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:bold}
+    .trash-badge{background:#e74c3c;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px}
 
+    /* 네비게이션 & 탭 */
     .sync-status{text-align:right;font-size:12px;color:#7f8c8d;margin-bottom:10px}
     .nav-buttons{display:flex;gap:10px;margin-bottom:20px}
-    .nav-buttons button{flex:1;padding:12px;border:0;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer;background:#e0e0e0;color:#555;transition:.3s}
+    .nav-buttons button{flex:1;padding:12px;font-size:16px;background:#e0e0e0;color:#555;transition:.3s}
     .nav-buttons button.active{background:#3498db;color:#fff}
     .tab-content{display:none}.tab-content.active{display:block}
 
+    /* 입력 폼 & 불러오기 */
     .input-wrapper input,.word-search,.word-sort{padding:10px;border:1px solid #ccc;border-radius:6px}
-    .btn-restore,.btn-perm-delete,.btn-empty-trash,.btn-edit,.btn-delete{color:#fff;border:0;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px}
-    .btn-restore,.btn-perm-delete,.btn-empty-trash{font-weight:bold}
-    .btn-restore{background:#2ecc71}
-    .btn-perm-delete,.btn-delete{background:#e74c3c}
-    .btn-empty-trash{background:#7f8c8d}
-    .btn-edit{background:#f39c12}
-    .stats-tag,.spelling-tag,.trash-meta{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:12px}
-
-    .input-group{display:flex;gap:10px;margin-bottom:15px;position:relative}
+    .input-group{display:flex;gap:10px;margin-bottom:15px}
     .input-wrapper{flex:1;position:relative;min-width:0}
     .input-wrapper input{width:100%;font-size:14px}
     .recommend-box{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #3498db;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.15);max-height:180px;overflow-y:auto;z-index:100;list-style:none;display:none;margin-top:4px}
     .recommend-box li{padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee}
     .recommend-box li:hover{background:#ebf5fb;color:#2980b9;font-weight:bold}
     .btn-group-form{display:flex;gap:8px}
-    .btn-submit-form,.btn-cancel-edit{padding:12px;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer}
+    .btn-submit-form,.btn-cancel-edit{padding:12px;color:#fff;font-size:16px}
     .btn-submit-form{flex:1;background:#2ecc71}
     .btn-cancel-edit{background:#95a5a6;display:none}
     .import-section{margin-top:18px;padding:14px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px}
-    .btn-import{width:100%;padding:11px;background:#3498db;color:#fff;border:0;border-radius:6px;font-size:15px;font-weight:bold;cursor:pointer}
+    .btn-import{width:100%;padding:11px;background:#3498db;color:#fff;font-size:15px}
     .btn-import:disabled{background:#95a5a6;cursor:wait}
     .import-description{margin-top:8px;font-size:12px;color:#7f8c8d;text-align:center;line-height:1.5}
     .import-status{margin-top:8px;font-size:13px;text-align:center;color:#2980b9;min-height:18px}
 
+    /* 서브 페이지 (설정 / 휴지통) */
     .subpage-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:18px;border-bottom:2px solid #f0f2f5}
     .subpage-title{font-size:19px;font-weight:bold;color:#2c3e50}
-    .btn-back-home{padding:7px 13px;background:#95a5a6;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer}
+    .btn-back-home{padding:7px 13px;background:#95a5a6;color:#fff;font-size:13px}
     .btn-back-home:hover{background:#7f8c8d}
 
     .settings-card{padding:18px;background:#fff8f7;border:1px solid #f3c6c2;border-radius:10px;margin-bottom:16px}
@@ -82,11 +82,18 @@
     .switch.blue input:checked+.switch-slider{background:#3498db}
     .switch input:checked+.switch-slider:before{transform:translateX(21px)}
 
+    /* 휴지통 & 단어 목록 */
+    .btn-restore,.btn-perm-delete,.btn-empty-trash,.btn-edit,.btn-delete{color:#fff;padding:6px 10px;border-radius:4px;font-size:12px}
+    .btn-edit,.btn-delete{font-weight:normal}
+    .btn-restore{background:#2ecc71}.btn-perm-delete,.btn-delete{background:#e74c3c}.btn-empty-trash{background:#7f8c8d}.btn-edit{background:#f39c12}
+    .stats-tag,.spelling-tag,.trash-meta{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:12px}
+
     .trash-notice{font-size:12px;color:#7f8c8d;background:#f8f9fa;padding:11px 13px;border-radius:8px;border:1px solid #e9ecef;margin-bottom:14px;line-height:1.5}
     .trash-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px;background:#f8f9fa;border-radius:8px}
     .trash-select-all{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#444;cursor:pointer}
     .trash-bulk-btns{display:flex;gap:6px;flex-wrap:wrap}
-    .trash-item{display:flex;align-items:center;gap:10px;padding:12px;background:#fdfdfd;border:1px solid #e9ecef;border-radius:6px;margin-bottom:8px}
+    .trash-item,.word-item,.recommended-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:6px;margin-bottom:8px}
+    .trash-item{background:#fdfdfd;border:1px solid #e9ecef}
     .trash-checkbox{width:17px;height:17px;cursor:pointer;flex-shrink:0}
     .trash-meta{font-size:11px;color:#c0392b;background:#fdecea}
 
@@ -95,12 +102,12 @@
     .recommended-title{font-size:18px;font-weight:800;color:#b52b27}
     .recommended-count{background:#c0392b;color:#fff;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:bold;white-space:nowrap}
     .recommended-description{font-size:12px;color:#95615d;line-height:1.5;margin-bottom:12px}
-    .recommended-list{list-style:none}
+    .recommended-list,.word-list{list-style:none}
     .recommended-empty{text-align:center;padding:20px 10px;color:#a36e69;font-size:13px;background:rgba(255,255,255,.65);border-radius:7px;line-height:1.6}
-    .recommended-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 11px;margin-bottom:9px;background:#fff;border:1px solid #e6a19b;border-left:6px solid #d63031;border-radius:7px;box-shadow:0 2px 5px rgba(150,40,40,.08)}
+    .recommended-item{justify-content:space-between;padding:13px 11px;margin-bottom:9px;background:#fff;border:1px solid #e6a19b;border-left:6px solid #d63031;border-radius:7px;box-shadow:0 2px 5px rgba(150,40,40,.08)}
     .recommended-item:last-child{margin-bottom:0}
-    .recommend-delete{display:inline-block;margin-top:7px;padding:5px 9px;border-radius:5px;background:#c0392b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}
-    .recommended-toggle{border:1px solid #e6a19b;background:#fff;color:#b52b27;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap}
+    .recommend-delete{display:inline-block;margin-top:7px;padding:5px 9px;border-radius:5px;background:#c0392b;color:#fff;font-size:11px;font-weight:800}
+    .recommended-toggle{border:1px solid #e6a19b;background:#fff;color:#b52b27;padding:6px 10px;font-size:12px;white-space:nowrap}
     .recommended-toggle:hover{background:#fff0ef}
     .recommended-content[hidden]{display:none}
 
@@ -109,66 +116,48 @@
     .word-tools{display:flex;gap:8px;margin-bottom:12px}
     .word-search{flex:1;min-width:0;font-size:13px}
     .word-sort{width:125px;padding:10px 7px;font-size:12px;background:#fff;color:#444}
-    .word-list{list-style:none;max-height:380px;overflow-y:auto}
-    .word-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f9f9f9;border-bottom:1px solid #eee;border-radius:6px;margin-bottom:8px;gap:8px}
+    .word-list{max-height:380px;overflow-y:auto}
+    .word-item{justify-content:space-between;background:#f9f9f9;border-bottom:1px solid #eee;gap:8px}
     .word-info{font-size:15px;min-width:0;overflow-wrap:anywhere;flex:1}
     .word-info .eng{font-weight:bold;color:#2c3e50;margin-right:8px}.word-info .kor{color:#7f8c8d}
     .stats-tag{font-size:12px;color:#2980b9;background:#ebf5fb;font-weight:500}
     .spelling-tag{margin-left:4px;font-size:11px;color:#16834a;background:#e7f8ee;padding:3px 8px;font-weight:600}
     .action-buttons{display:flex;gap:5px;flex-shrink:0}
 
+    /* 시험 보기 */
     .test-box{text-align:center;padding:10px 0 20px}
     .quiz-top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
     .tts-inline-toggle{display:inline-flex;align-items:center;gap:6px;background:#ebf5fb;border:1px solid #aed6f1;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;color:#2471a3;cursor:pointer}
     .tts-inline-toggle input{accent-color:#3498db;cursor:pointer}
-    .btn-speak-mini{border:1px solid #d0d7de;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;vertical-align:middle;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;background:#fff;transition:.2s}
+    .btn-speak-mini{border:1px solid #d0d7de;border-radius:50%;width:32px;height:32px;font-size:15px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;background:#fff}
     .btn-speak-mini:hover{background:#ebf5fb;border-color:#3498db}
 
     .quiz-card{background:#f8f9fa;border:2px solid #e9ecef;border-radius:8px;padding:30px;margin-bottom:20px}
     .quiz-word{font-size:32px;font-weight:bold;color:#2c3e50;margin-bottom:15px;overflow-wrap:anywhere}
     .test-input{width:80%;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:6px;text-align:center;margin-bottom:15px}
-    .btn-submit,.btn-hint{padding:10px 20px;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
-    .btn-submit{background:#3498db}
-    .btn-hint{padding:10px 15px;background:#f1c40f;margin-left:5px;font-weight:bold}
+    .btn-submit,.btn-hint{padding:10px 20px;color:#fff;font-size:16px}
+    .btn-submit{background:#3498db;font-weight:normal}
+    .btn-hint{padding:10px 15px;background:#f1c40f;margin-left:5px}
     .hint-box{margin-top:10px;font-size:16px;font-weight:bold;color:#e67e22;display:none}
     .result-message{margin-top:15px;font-size:18px;font-weight:bold}
     .correct{color:#2ecc71}.wrong{color:#e74c3c}
     .mode-card{padding:20px;margin:14px 0;background:#f8f9fa;border:1px solid #e5e9ec;border-radius:10px;text-align:left}
     .mode-card h3{color:#2c3e50;margin-bottom:8px}.mode-card p{font-size:13px;color:#687782;line-height:1.6;margin-bottom:13px}
-    .mode-card button,.secondary-btn{padding:11px 16px;border:0;border-radius:6px;background:#3498db;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+    .mode-card button,.secondary-btn{padding:11px 16px;background:#3498db;color:#fff;font-size:14px}
     .secondary-btn{background:#95a5a6;margin-top:10px}
     .progress-line{height:8px;background:#e5e9ec;border-radius:10px;overflow:hidden;margin:12px 0}
     .progress-fill{height:100%;background:#2ecc71;transition:width .2s}
     .stage-label{font-size:13px;color:#2980b9;font-weight:bold;margin-bottom:10px}
     .small-note{font-size:12px;color:#888;line-height:1.5}
 
-
-    /* 분리된 단어 추가 / 단어 목록 화면 */
-    #tab-add .input-group{gap:12px;margin-bottom:19px}
-    #tab-add .input-wrapper input{height:56px;padding:14px 15px;font-size:16px}
-    #tab-add .btn-submit-form,#tab-add .btn-cancel-edit{min-height:52px}
-    #tab-words .word-list{max-height:none;overflow:visible}
-    #tab-words .word-list-title{margin-top:8px}
-    #tab-words{padding-bottom:12px}
     @media(max-width:480px){
-      #tab-add .input-group{flex-direction:column}
-      #tab-add .input-wrapper input{height:54px}
-    }
-
-    @media(max-width:480px){
-      body{padding:10px}
-      .container{padding:17px}
+      body{padding:10px}.container{padding:17px}
       .word-item,.recommended-item{align-items:flex-start}
       .action-buttons{flex-direction:column}
       .recommended-title{font-size:16px}
-      .quiz-card{padding:22px 14px}
-      .quiz-word{font-size:28px}
-      .word-sort{width:112px}
+      .quiz-card{padding:22px 14px}.quiz-word{font-size:28px}.word-sort{width:112px}
     }
   </style>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#3498db">
-  <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 <div class="container">
@@ -189,12 +178,12 @@
   <div id="sync-status" class="sync-status">사전 연결 확인 중...</div>
 
   <div class="nav-buttons" id="main-nav">
-    <button id="tab-add-btn" class="active" onclick="switchTab('add')">단어 추가</button>
-    <button id="tab-words-btn" onclick="switchTab('words')">단어 목록</button>
+    <button id="tab-manage-btn" class="active" onclick="switchTab('manage')">단어 관리</button>
     <button id="tab-test-btn" onclick="switchTab('test')">시험 보기</button>
   </div>
 
-  <div id="tab-add" class="tab-content active">
+  <!-- 단어 관리 탭 -->
+  <div id="tab-manage" class="tab-content active">
     <form id="word-form" onsubmit="handleFormSubmit(event)">
       <div class="input-group">
         <div class="input-wrapper">
@@ -231,9 +220,6 @@
       </div>
     </div>
 
-  </div>
-
-  <div id="tab-words" class="tab-content">
     <div class="word-list-title">
       <span>📚 전체 단어 목록</span>
       <span id="word-count" class="word-count">총 0개</span>
@@ -254,14 +240,16 @@
     <ul id="word-list" class="word-list"></ul>
   </div>
 
+  <!-- 시험 보기 탭 -->
   <div id="tab-test" class="tab-content">
     <div id="test-container" class="test-box"></div>
   </div>
 
+  <!-- 환경 설정 서브페이지 -->
   <div id="tab-settings" class="tab-content">
     <div class="subpage-header">
       <div class="subpage-title">⚙️ 환경 설정</div>
-      <button type="button" class="btn-back-home" onclick="switchTab('add')">← 단어장으로</button>
+      <button type="button" class="btn-back-home" onclick="switchTab('manage')">← 단어장으로</button>
     </div>
 
     <div class="settings-card blue-card">
@@ -277,13 +265,10 @@
           <span class="switch-slider"></span>
         </label>
       </div>
-
       <div class="setting-row" style="margin-top:18px">
         <div class="setting-header">
           <span class="setting-label">영어 발음 볼륨</span>
-          <div class="setting-value" style="color:#2471a3">
-            <span id="tts-volume-value">100%</span>
-          </div>
+          <div class="setting-value" style="color:#2471a3"><span id="tts-volume-value">100%</span></div>
         </div>
         <input type="range" id="tts-volume-range" class="setting-slider" min="0" max="100" value="100" oninput="updateTTSVolume(this.value)" style="accent-color:#3498db">
         <p class="setting-hint">0% ~ 100%</p>
@@ -293,31 +278,28 @@
     <div class="settings-card">
       <div class="settings-card-title">🗑️ 삭제 추천 기준 설정</div>
       <p class="settings-description">아래 기준을 만족하는 단어를 홈 화면의 정리 후보 목록에 표시합니다. 설정은 자동으로 저장됩니다.</p>
-
       <div class="setting-row">
         <div class="setting-header">
           <span class="setting-label">최소 테스트 횟수</span>
           <div class="setting-value">
-            <input type="number" id="min-tests-number" min="1" max="20" value="5" oninput="updateRecommendSetting('tests',this.value)" onchange="updateRecommendSetting('tests',this.value)">
+            <input type="number" id="min-tests-number" min="1" max="20" value="5" oninput="updateRecommendSetting('tests',this.value)">
             <span>회</span>
           </div>
         </div>
         <input type="range" id="min-tests-range" class="setting-slider" min="1" max="20" value="5" oninput="updateRecommendSetting('tests',this.value)">
         <p class="setting-hint">최소 1회 ~ 최대 20회</p>
       </div>
-
       <div class="setting-row">
         <div class="setting-header">
           <span class="setting-label">최소 정답률</span>
           <div class="setting-value">
-            <input type="number" id="min-rate-number" min="0" max="100" value="90" oninput="updateRecommendSetting('rate',this.value)" onchange="updateRecommendSetting('rate',this.value)">
+            <input type="number" id="min-rate-number" min="0" max="100" value="90" oninput="updateRecommendSetting('rate',this.value)">
             <span>%</span>
           </div>
         </div>
         <input type="range" id="min-rate-range" class="setting-slider" min="0" max="100" value="90" oninput="updateRecommendSetting('rate',this.value)">
         <p class="setting-hint">최소 0% ~ 최대 100%</p>
       </div>
-
       <div class="toggle-setting-row">
         <div>
           <div class="toggle-setting-label">영어 스펠링 테스트 통과 필수</div>
@@ -331,16 +313,15 @@
     </div>
   </div>
 
+  <!-- 휴지통 서브페이지 -->
   <div id="tab-trash" class="tab-content">
     <div class="subpage-header">
       <div class="subpage-title">🗑️ 휴지통 (<span id="trash-total-count">0</span>개)</div>
-      <button type="button" class="btn-back-home" onclick="switchTab('add')">← 단어장으로</button>
+      <button type="button" class="btn-back-home" onclick="switchTab('manage')">← 단어장으로</button>
     </div>
-
     <div class="trash-notice">
       휴지통으로 이동한 단어는 <strong>삭제일로부터 30일 후 자동으로 영구 삭제</strong>됩니다. 복구하면 기존 학습 기록과 함께 단어장으로 돌아갑니다.
     </div>
-
     <div class="trash-toolbar" id="trash-toolbar">
       <label class="trash-select-all">
         <input type="checkbox" id="trash-select-all-cb" onchange="toggleSelectAllTrash(this.checked)">
@@ -352,52 +333,51 @@
         <button type="button" class="btn-empty-trash" onclick="emptyTrash()">전체 비우기</button>
       </div>
     </div>
-
     <ul id="trash-list" class="word-list"></ul>
   </div>
 </div>
 
 <script>
   const $ = id => document.getElementById(id);
-  const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?output=csv";
+  const store = {
+    get: (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch { return def; } },
+    set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+  };
+
+  const DICT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?output=csv";
   const MYWORDS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7aHvetHCCbJy5_SKJDE5dWoQdRk-NdK68M3hhcuKeTJvLvut6nABqHUvOe6eqQqVf9YicaVTPEOMa/pub?gid=97182569&single=true&output=csv";
   const TRASH_KEY = 'myWordsTrash', DAILY_KEY = 'dailyStudyProgressV2', MS_PER_DAY = 864e5;
 
-  let DELETE_MIN_TESTS = Number(localStorage.getItem('deleteMinTests')) || 5;
-  let DELETE_MIN_RATE = localStorage.getItem('deleteMinRate') !== null ? Number(localStorage.getItem('deleteMinRate')) : 90;
-  let REQUIRE_SPELLING = localStorage.getItem('requireSpellingPassed') === 'true';
-  let AUTO_TTS = localStorage.getItem('autoTTSEnabled') !== 'false';
+  let cfg = {
+    minTests: Number(localStorage.getItem('deleteMinTests')) || 5,
+    minRate: localStorage.getItem('deleteMinRate') !== null ? Number(localStorage.getItem('deleteMinRate')) : 90,
+    reqSpelling: localStorage.getItem('requireSpellingPassed') === 'true',
+    autoTTS: localStorage.getItem('autoTTSEnabled') !== 'false',
+    ttsVol: Math.max(0, Math.min(1, Number(localStorage.getItem('ttsVolume') ?? 1) || 0)),
+    recCollapsed: localStorage.getItem('recommendedCollapsed') === 'true'
+  };
 
-  let TTS_VOLUME = (() => {
-    const saved = localStorage.getItem('ttsVolume');
-    if (saved === null) return 1;
-    const value = Number(saved);
-    return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
-  })();
-
-  let RECOMMENDED_COLLAPSED = localStorage.getItem('recommendedCollapsed') === 'true';
-
-  const normalizeWord = (item, withDel = false) => ({
-    ...item,
-    testedCount: Number(item.testedCount) || 0,
-    correctCount: Number(item.correctCount) || 0,
-    spellingPassed: item.spellingPassed === true,
-    ...(withDel ? { deletedAt: Number(item.deletedAt) || Date.now() } : {})
+  const normalizeWord = (w, withDel = false) => ({
+    ...w,
+    testedCount: Number(w.testedCount) || 0,
+    correctCount: Number(w.correctCount) || 0,
+    spellingPassed: w.spellingPassed === true,
+    ...(withDel ? { deletedAt: Number(w.deletedAt) || Date.now() } : {})
   });
 
   let dictionaryData = [];
-  let words = (JSON.parse(localStorage.getItem('myWords')) || []).map(w => normalizeWord(w));
-  let trashWords = (JSON.parse(localStorage.getItem(TRASH_KEY)) || []).map(w => normalizeWord(w, true));
+  let words = store.get('myWords', []).map(w => normalizeWord(w));
+  let trashWords = store.get(TRASH_KEY, []).map(w => normalizeWord(w, true));
   let editingId = null;
-
   let randomQuiz = { list: [], index: 0, active: false, locked: false };
   let spellingQuiz = { list: [], index: 0, active: false, locked: false };
   let dailyState = loadDailyState(), dailyQuizLocked = false;
 
-  const saveWords = () => localStorage.setItem('myWords', JSON.stringify(words));
-  const saveTrash = () => localStorage.setItem(TRASH_KEY, JSON.stringify(trashWords));
-  const stopSpeech = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
-  const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+  const saveWords = () => store.set('myWords', words);
+  const saveTrash = () => store.set(TRASH_KEY, trashWords);
+  const stopSpeech = () => 'speechSynthesis' in window && window.speechSynthesis.cancel();
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
+  const localDateKey = () => new Date().toLocaleDateString('sv-SE');
 
   function shuffle(arr) {
     const res = [...arr];
@@ -412,60 +392,42 @@
     purgeExpiredTrash();
     initSettingsUI();
     applyRecommendedCollapse();
-
     const savedSort = localStorage.getItem('wordSortPreference');
-    if (savedSort && $('word-sort').querySelector(`option[value="${savedSort}"]`)) {
-      $('word-sort').value = savedSort;
-    }
-
-    updateTrashBadges();
+    if (savedSort && $('word-sort').querySelector(`option[value="${savedSort}"]`)) $('word-sort').value = savedSort;
     renderWordList();
     loadGoogleSheetData();
   });
 
+  // 음성(TTS)
   function speakEnglish(text) {
     if (!text || !('speechSynthesis' in window)) return;
-    try {
-      stopSpeech();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.rate = 0.95;
-      u.volume = TTS_VOLUME;
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      console.error('음성 재생 실패:', e);
-    }
+    stopSpeech();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.95; u.volume = cfg.ttsVol;
+    window.speechSynthesis.speak(u);
   }
 
-  function updateTTSVolume(value) {
-    TTS_VOLUME = Math.max(0, Math.min(1, Number(value) / 100));
-    localStorage.setItem('ttsVolume', String(TTS_VOLUME));
-    $('tts-volume-value').textContent = `${Math.round(TTS_VOLUME * 100)}%`;
+  function updateTTSVolume(val) {
+    cfg.ttsVol = Math.max(0, Math.min(1, Number(val) / 100));
+    localStorage.setItem('ttsVolume', String(cfg.ttsVol));
+    $('tts-volume-value').textContent = `${Math.round(cfg.ttsVol * 100)}%`;
   }
 
   function updateAutoTTS(enabled) {
-    AUTO_TTS = !!enabled;
-    localStorage.setItem('autoTTSEnabled', String(AUTO_TTS));
-    ['settings-auto-tts', 'quiz-auto-tts'].forEach(id => {
-      if ($(id)) $(id).checked = AUTO_TTS;
-    });
+    cfg.autoTTS = !!enabled;
+    localStorage.setItem('autoTTSEnabled', String(cfg.autoTTS));
+    ['settings-auto-tts', 'quiz-auto-tts'].forEach(id => { if ($(id)) $(id).checked = cfg.autoTTS; });
   }
 
-  function toggleMoreMenu(e) {
-    e.stopPropagation();
-    $('more-dropdown').classList.toggle('open');
-  }
-
+  // 메뉴 & 화면 전환
+  const toggleMoreMenu = e => { e.stopPropagation(); $('more-dropdown').classList.toggle('open'); };
   document.addEventListener('click', e => {
-    const box = $('recommend-box');
-    if (box && e.target !== box && e.target !== $('kor-input')) box.style.display = 'none';
-    const mw = $('menu-wrapper');
-    if (mw && !mw.contains(e.target)) $('more-dropdown').classList.remove('open');
+    if ($('recommend-box') && !['recommend-box', 'kor-input'].includes(e.target.id)) $('recommend-box').style.display = 'none';
+    if ($('menu-wrapper') && !$('menu-wrapper').contains(e.target)) $('more-dropdown').classList.remove('open');
   });
 
   function hideAllViews() {
-    ['tab-add', 'tab-words', 'tab-test', 'tab-settings', 'tab-trash'].forEach(id => $(id).classList.remove('active'));
-    ['tab-add-btn', 'tab-words-btn', 'tab-test-btn'].forEach(id => $(id).classList.remove('active'));
+    ['tab-manage', 'tab-test', 'tab-settings', 'tab-trash', 'tab-manage-btn', 'tab-test-btn'].forEach(id => $(id).classList.remove('active'));
     $('more-dropdown').classList.remove('open');
     stopSpeech();
   }
@@ -475,8 +437,7 @@
     $('main-nav').style.display = 'flex';
     $(`tab-${tab}`).classList.add('active');
     $(`tab-${tab}-btn`).classList.add('active');
-    if (tab === 'add' || tab === 'words') renderWordList();
-    if (tab === 'test') renderTestMenu();
+    tab === 'manage' ? renderWordList() : renderTestMenu();
   }
 
   function openSubPage(page) {
@@ -484,192 +445,137 @@
     $('main-nav').style.display = 'none';
     $(`tab-${page}`).classList.add('active');
     if (page === 'settings') initSettingsUI();
-    else {
-      purgeExpiredTrash();
-      renderTrashList();
-    }
+    else { purgeExpiredTrash(); renderTrashList(); }
   }
 
+  // 설정
   function initSettingsUI() {
-    $('min-tests-number').value = $('min-tests-range').value = DELETE_MIN_TESTS;
-    $('min-rate-number').value = $('min-rate-range').value = DELETE_MIN_RATE;
-    $('require-spelling-passed').checked = REQUIRE_SPELLING;
-    $('settings-auto-tts').checked = AUTO_TTS;
-    $('tts-volume-range').value = Math.round(TTS_VOLUME * 100);
-    $('tts-volume-value').textContent = `${Math.round(TTS_VOLUME * 100)}%`;
+    $('min-tests-number').value = $('min-tests-range').value = cfg.minTests;
+    $('min-rate-number').value = $('min-rate-range').value = cfg.minRate;
+    $('require-spelling-passed').checked = cfg.reqSpelling;
+    $('settings-auto-tts').checked = cfg.autoTTS;
+    $('tts-volume-range').value = Math.round(cfg.ttsVol * 100);
+    $('tts-volume-value').textContent = `${Math.round(cfg.ttsVol * 100)}%`;
   }
 
   function updateRecommendSetting(type, val) {
     const num = Number(val);
     if (val === '' || !Number.isFinite(num)) return;
-
     if (type === 'tests') {
-      DELETE_MIN_TESTS = Math.round(Math.max(1, Math.min(20, num)));
-      $('min-tests-number').value = $('min-tests-range').value = DELETE_MIN_TESTS;
-      localStorage.setItem('deleteMinTests', DELETE_MIN_TESTS);
+      cfg.minTests = Math.round(Math.max(1, Math.min(20, num)));
+      $('min-tests-number').value = $('min-tests-range').value = cfg.minTests;
+      localStorage.setItem('deleteMinTests', cfg.minTests);
     } else {
-      DELETE_MIN_RATE = Math.round(Math.max(0, Math.min(100, num)));
-      $('min-rate-number').value = $('min-rate-range').value = DELETE_MIN_RATE;
-      localStorage.setItem('deleteMinRate', DELETE_MIN_RATE);
+      cfg.minRate = Math.round(Math.max(0, Math.min(100, num)));
+      $('min-rate-number').value = $('min-rate-range').value = cfg.minRate;
+      localStorage.setItem('deleteMinRate', cfg.minRate);
     }
     renderWordList();
   }
 
   function updateSpellingRequirement(enabled) {
-    REQUIRE_SPELLING = !!enabled;
-    localStorage.setItem('requireSpellingPassed', String(REQUIRE_SPELLING));
+    cfg.reqSpelling = !!enabled;
+    localStorage.setItem('requireSpellingPassed', String(cfg.reqSpelling));
     renderWordList();
   }
 
   function applyRecommendedCollapse() {
-    $('recommended-content').hidden = RECOMMENDED_COLLAPSED;
-    $('recommended-toggle').textContent = RECOMMENDED_COLLAPSED ? '펼치기 ▼' : '접기 ▲';
-    $('recommended-toggle').setAttribute('aria-expanded', String(!RECOMMENDED_COLLAPSED));
+    $('recommended-content').hidden = cfg.recCollapsed;
+    $('recommended-toggle').textContent = cfg.recCollapsed ? '펼치기 ▼' : '접기 ▲';
   }
 
   function toggleRecommended() {
-    RECOMMENDED_COLLAPSED = !RECOMMENDED_COLLAPSED;
-    localStorage.setItem('recommendedCollapsed', String(RECOMMENDED_COLLAPSED));
+    cfg.recCollapsed = !cfg.recCollapsed;
+    localStorage.setItem('recommendedCollapsed', String(cfg.recCollapsed));
     applyRecommendedCollapse();
   }
 
-  function updateWordSort(value) {
-    localStorage.setItem('wordSortPreference', value);
-    renderWordList();
-  }
+  const updateWordSort = val => { localStorage.setItem('wordSortPreference', val); renderWordList(); };
 
+  // CSV 파싱 및 구글 시트 연동
   function parseCSVRows(text) {
-    const rows = [];
-    let row = [], cell = '', inQ = false;
+    const rows = []; let row = [], cell = '', inQ = false;
     text = text.replace(/^\uFEFF/, '');
-
     for (let i = 0; i < text.length; i++) {
       const c = text[i], next = text[i + 1];
-
-      if (c === '"') {
-        if (inQ && next === '"') {
-          cell += '"';
-          i++;
-        } else inQ = !inQ;
-      } else if (c === ',' && !inQ) {
-        row.push(cell);
-        cell = '';
-      } else if ((c === '\n' || c === '\r') && !inQ) {
+      if (c === '"') inQ && next === '"' ? (cell += '"', i++) : (inQ = !inQ);
+      else if (c === ',' && !inQ) { row.push(cell); cell = ''; }
+      else if ((c === '\n' || c === '\r') && !inQ) {
         if (c === '\r' && next === '\n') i++;
-        row.push(cell);
-        if (row.some(v => v.trim())) rows.push(row);
-        row = [];
-        cell = '';
+        row.push(cell); if (row.some(v => v.trim())) rows.push(row);
+        row = []; cell = '';
       } else cell += c;
     }
-
-    row.push(cell);
-    if (row.some(v => v.trim())) rows.push(row);
+    row.push(cell); if (row.some(v => v.trim())) rows.push(row);
     return rows;
   }
 
   async function loadGoogleSheetData() {
     try {
-      const res = await fetch(GOOGLE_SHEET_CSV_URL, { cache: 'no-store' });
+      const res = await fetch(DICT_CSV_URL, { cache: 'no-store' });
       if (!res.ok) throw new Error();
-
       dictionaryData = parseCSVRows(await res.text()).slice(1)
         .filter(r => r[0] && r[1])
-        .map(r => ({
-          eng: r[0].trim(),
-          kor: r[1].split(',').map(v => v.trim()).filter(Boolean)
-        }));
-
+        .map(r => ({ eng: r[0].trim(), kor: r[1].split(',').map(v => v.trim()).filter(Boolean) }));
       $('sync-status').textContent = `🟢 사전 연결됨 (${dictionaryData.length}개 단어)`;
-    } catch {
-      $('sync-status').textContent = '🔴 사전 연결 실패';
-    }
+    } catch { $('sync-status').textContent = '🔴 사전 연결 실패'; }
   }
 
   async function importWordsFromSheet() {
     const btn = $('btn-import'), status = $('import-status');
-    btn.disabled = true;
-    btn.textContent = '불러오는 중...';
+    btn.disabled = true; btn.textContent = '불러오는 중...';
     status.textContent = '스프레드시트에서 단어를 가져오고 있습니다.';
-
     try {
       const res = await fetch(`${MYWORDS_CSV_URL}&_=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('스프레드시트에 접근할 수 없습니다.');
-
       const rows = parseCSVRows(await res.text());
       if (rows.length < 2) return void (status.textContent = '가져올 단어가 없습니다.');
 
       const h = rows[0].map(v => v.trim().toLowerCase());
       const [ei, ki, ti, ci] = ['english', 'korean', 'testedcount', 'correctcount'].map(k => h.indexOf(k));
-
       if (ei === -1 || ki === -1) throw new Error('첫 행에 english와 korean 열이 있는지 확인해주세요.');
 
       const existing = new Set(words.map(w => w.english.trim().toLowerCase()));
       const imported = [];
-
       rows.slice(1).forEach((r, idx) => {
-        const english = (r[ei] || '').trim();
-        const korean = (r[ki] || '').trim();
-
+        const english = (r[ei] || '').trim(), korean = (r[ki] || '').trim();
         if (english && korean && !existing.has(english.toLowerCase())) {
           existing.add(english.toLowerCase());
-          imported.push({
-            id: Date.now() + idx + 1,
-            english,
-            korean,
-            testedCount: Math.max(0, Number(r[ti]) || 0),
-            correctCount: Math.max(0, Number(r[ci]) || 0),
-            spellingPassed: false
-          });
+          imported.push({ id: Date.now() + idx + 1, english, korean, testedCount: Math.max(0, Number(r[ti]) || 0), correctCount: Math.max(0, Number(r[ci]) || 0), spellingPassed: false });
         }
       });
 
       if (!imported.length) return void (status.textContent = '새로 추가할 단어가 없습니다. (중복 단어 제외)');
-
-      words = [...words, ...imported];
-      saveWords();
-      renderWordList();
+      words.push(...imported); saveWords(); renderWordList();
       status.textContent = `🟢 ${imported.length}개 단어를 새로 추가했습니다!`;
     } catch (err) {
       status.textContent = '🔴 불러오기 실패: ' + err.message;
     } finally {
-      btn.disabled = false;
-      btn.textContent = '↓ 새 단어 불러오기';
+      btn.disabled = false; btn.textContent = '↓ 새 단어 불러오기';
     }
   }
 
-  function getChosung(str) {
-    const list = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-
-    return [...str].map(ch => {
-      const code = ch.charCodeAt(0) - 44032;
-      return code >= 0 && code <= 11172 ? list[Math.floor(code / 588)] : ch;
-    }).join('');
-  }
+  // 단어 추가 / 수정 / 삭제
+  const getChosung = str => [...str].map(ch => {
+    const code = ch.charCodeAt(0) - 44032;
+    return code >= 0 && code <= 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(code / 588)] : ch;
+  }).join('');
 
   function searchDictMeaning(val) {
     const box = $('recommend-box'), q = val.trim().toLowerCase();
     box.innerHTML = '';
-
     const matched = q && dictionaryData.find(item => item.eng.toLowerCase() === q);
     if (!matched?.kor.length) return void (box.style.display = 'none');
-
     matched.kor.forEach(m => {
-      const li = document.createElement('li');
-      li.textContent = m;
-      li.onclick = () => {
-        $('kor-input').value = m;
-        box.style.display = 'none';
-      };
+      const li = document.createElement('li'); li.textContent = m;
+      li.onclick = () => { $('kor-input').value = m; box.style.display = 'none'; };
       box.appendChild(li);
     });
-
     box.style.display = 'block';
   }
 
   function handleFormSubmit(e) {
     e.preventDefault();
-
     const engEl = $('eng-input'), korEl = $('kor-input');
     const english = engEl.value.trim(), korean = korEl.value.trim();
     $('recommend-box').style.display = 'none';
@@ -683,29 +589,17 @@
       words = words.map(w => w.id === editingId ? { ...w, english, korean } : w);
       cancelEdit();
     } else {
-      words.unshift({
-        id: Date.now(),
-        english,
-        korean,
-        testedCount: 0,
-        correctCount: 0,
-        spellingPassed: false
-      });
-      engEl.value = korEl.value = '';
-      engEl.focus();
+      words.unshift({ id: Date.now(), english, korean, testedCount: 0, correctCount: 0, spellingPassed: false });
+      engEl.value = korEl.value = ''; engEl.focus();
     }
-
-    saveWords();
-    renderWordList();
+    saveWords(); renderWordList();
   }
 
   function startEdit(id) {
     const item = words.find(w => w.id === id);
     if (!item) return;
-
     editingId = id;
-    $('eng-input').value = item.english;
-    $('kor-input').value = item.korean;
+    $('eng-input').value = item.english; $('kor-input').value = item.korean;
     $('btn-submit-form').textContent = '단어 수정 완료';
     $('btn-submit-form').style.backgroundColor = '#f39c12';
     $('btn-cancel-edit').style.display = 'block';
@@ -723,63 +617,42 @@
 
   function deleteWord(id) {
     if (editingId === id) cancelEdit();
-
     const target = words.find(w => w.id === id);
     if (!target) return;
 
     words = words.filter(w => w.id !== id);
     trashWords.unshift({ ...target, deletedAt: Date.now() });
-
-    saveWords();
-    saveTrash();
-    updateTrashBadges();
-    renderWordList();
+    saveWords(); saveTrash(); updateTrashBadges(); renderWordList();
 
     if (dailyState) {
-      ['ids', 'queueIds', 'wrongIds', 'completedIds'].forEach(k => {
-        dailyState[k] = dailyState[k].filter(x => x !== id);
-      });
-
-      if (!dailyState.ids.length && !dailyState.batchComplete) {
-        dailyState.batchComplete = true;
-      }
+      ['ids', 'queueIds', 'wrongIds', 'completedIds'].forEach(k => dailyState[k] = dailyState[k].filter(x => x !== id));
+      if (!dailyState.ids.length && !dailyState.batchComplete) dailyState.batchComplete = true;
       saveDailyState();
     }
   }
 
+  // 휴지통 관리
   function purgeExpiredTrash() {
-    const now = Date.now(), limit = 30 * MS_PER_DAY;
-    const filtered = trashWords.filter(w => now - w.deletedAt < limit);
-
-    if (filtered.length !== trashWords.length) {
-      trashWords = filtered;
-      saveTrash();
-    }
+    const now = Date.now(), filtered = trashWords.filter(w => now - w.deletedAt < 30 * MS_PER_DAY);
+    if (filtered.length !== trashWords.length) { trashWords = filtered; saveTrash(); }
     updateTrashBadges();
   }
 
-  function updateTrashBadges() {
+  const updateTrashBadges = () => {
     if ($('menu-trash-count')) $('menu-trash-count').textContent = trashWords.length;
     if ($('trash-total-count')) $('trash-total-count').textContent = trashWords.length;
-  }
+  };
 
   function renderTrashList() {
     const list = $('trash-list');
     updateTrashBadges();
-
     if ($('trash-select-all-cb')) $('trash-select-all-cb').checked = false;
-
-    if (!trashWords.length) {
-      return void (list.innerHTML = '<li style="text-align:center;color:#999;padding:30px 15px;line-height:1.6">휴지통이 비어 있습니다.</li>');
-    }
+    if (!trashWords.length) return void (list.innerHTML = '<li style="text-align:center;color:#999;padding:30px 15px">휴지통이 비어 있습니다.</li>');
 
     const now = Date.now();
-
     list.innerHTML = trashWords.map(item => {
       const remain = Math.max(0, 30 - Math.floor((now - item.deletedAt) / MS_PER_DAY));
-      const d = new Date(item.deletedAt);
-      const dateStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-
+      const dateStr = new Date(item.deletedAt).toLocaleDateString('ko-KR');
       return `
         <li class="trash-item">
           <input type="checkbox" class="trash-checkbox" value="${Number(item.id)}" onchange="syncSelectAllCheckbox()">
@@ -796,97 +669,65 @@
   }
 
   const toggleSelectAllTrash = checked => document.querySelectorAll('.trash-checkbox').forEach(cb => cb.checked = checked);
-
-  function syncSelectAllCheckbox() {
+  const syncSelectAllCheckbox = () => {
     const all = [...document.querySelectorAll('.trash-checkbox')];
-    if ($('trash-select-all-cb') && all.length) {
-      $('trash-select-all-cb').checked = all.every(cb => cb.checked);
-    }
-  }
+    if ($('trash-select-all-cb') && all.length) $('trash-select-all-cb').checked = all.every(cb => cb.checked);
+  };
 
   function handleBulkTrash(action) {
     const ids = [...document.querySelectorAll('.trash-checkbox:checked')].map(cb => Number(cb.value));
-
-    if (!ids.length) {
-      return alert(action === 'restore' ? '복구할 단어를 선택해주세요.' : '영구 삭제할 단어를 선택해주세요.');
-    }
-
+    if (!ids.length) return alert(action === 'restore' ? '복구할 단어를 선택해주세요.' : '영구 삭제할 단어를 선택해주세요.');
     action === 'restore' ? restoreFromTrash(ids) : permanentlyDeleteFromTrash(ids);
   }
 
   function restoreFromTrash(ids) {
     const idSet = new Set(ids), toRestore = trashWords.filter(w => idSet.has(w.id));
     if (!toRestore.length) return;
-
     const existing = new Set(words.map(w => w.english.trim().toLowerCase()));
     let skipped = 0;
 
-    toRestore.forEach(item => {
-      if (existing.has(item.english.trim().toLowerCase())) {
-        skipped++;
-      } else {
-        const { deletedAt, ...data } = item;
-        words.unshift(data);
-        existing.add(item.english.trim().toLowerCase());
-      }
+    toRestore.forEach(({ deletedAt, ...data }) => {
+      if (existing.has(data.english.trim().toLowerCase())) skipped++;
+      else { words.unshift(data); existing.add(data.english.trim().toLowerCase()); }
     });
 
     trashWords = trashWords.filter(w => !idSet.has(w.id));
-    saveWords();
-    saveTrash();
-    renderTrashList();
-
-    if (skipped > 0) {
-      alert(`복구 완료! (이미 단어장에 존재하는 중복 단어 ${skipped}개는 제외되었습니다.)`);
-    }
+    saveWords(); saveTrash(); renderTrashList();
+    if (skipped > 0) alert(`복구 완료! (이미 단어장에 존재하는 중복 단어 ${skipped}개는 제외되었습니다.)`);
   }
 
   function permanentlyDeleteFromTrash(ids) {
     if (!confirm(`선택한 ${ids.length}개 단어를 영구 삭제할까요? 복구할 수 없습니다.`)) return;
-
     const idSet = new Set(ids);
     trashWords = trashWords.filter(w => !idSet.has(w.id));
-    saveTrash();
-    renderTrashList();
+    saveTrash(); renderTrashList();
   }
 
   function emptyTrash() {
-    if (!trashWords.length || !confirm(`휴지통에 있는 모든 단어(${trashWords.length}개)를 영구 삭제할까요?`)) return;
-
-    trashWords = [];
-    saveTrash();
-    renderTrashList();
+    if (trashWords.length && confirm(`휴지통에 있는 모든 단어(${trashWords.length}개)를 영구 삭제할까요?`)) {
+      trashWords = []; saveTrash(); renderTrashList();
+    }
   }
 
+  // 목록 렌더링 & 정렬
   const getWordRate = w => w.testedCount > 0 ? w.correctCount / w.testedCount : 0;
-
-  function isDeleteRecommended(w) {
-    if (w.testedCount < DELETE_MIN_TESTS) return false;
-    if (REQUIRE_SPELLING && !w.spellingPassed) return false;
-    return getWordRate(w) * 100 >= DELETE_MIN_RATE;
-  }
+  const isDeleteRecommended = w => w.testedCount >= cfg.minTests && (!cfg.reqSpelling || w.spellingPassed) && getWordRate(w) * 100 >= cfg.minRate;
 
   function sortWords(list) {
-    const type = $('word-sort')?.value || 'newest';
-    const res = [...list];
-
-    const comparators = {
+    const type = $('word-sort')?.value || 'newest', res = [...list];
+    const fns = {
       oldest: () => res.reverse(),
       english: () => res.sort((a, b) => a.english.localeCompare(b.english, 'en')),
       korean: () => res.sort((a, b) => a.korean.localeCompare(b.korean, 'ko')),
       lowRate: () => res.sort((a, b) => getWordRate(a) - getWordRate(b)),
       highRate: () => res.sort((a, b) => getWordRate(b) - getWordRate(a))
     };
-
-    return comparators[type] ? comparators[type]() : res;
+    return fns[type] ? fns[type]() : res;
   }
 
   function wordItemHTML(item, isRec = false) {
-    const rate = item.testedCount > 0 ? Math.round(getWordRate(item) * 100) : 0;
-    const stats = item.testedCount === 0
-      ? '시도 안 함'
-      : `정답률 ${rate}% (${item.correctCount}/${item.testedCount}회 맞힘)`;
-
+    const rate = Math.round(getWordRate(item) * 100);
+    const stats = item.testedCount === 0 ? '시도 안 함' : `정답률 ${rate}% (${item.correctCount}/${item.testedCount}회 맞힘)`;
     return `
       <li class="${isRec ? 'recommended-item' : 'word-item'}">
         <div class="word-info">
@@ -904,93 +745,50 @@
 
   function renderWordList() {
     const q = ($('word-search')?.value || '').trim().toLowerCase();
-    const filtered = words.filter(w =>
-      w.english.toLowerCase().includes(q) ||
-      w.korean.toLowerCase().includes(q)
-    );
-
+    const filtered = words.filter(w => w.english.toLowerCase().includes(q) || w.korean.toLowerCase().includes(q));
     const rec = sortWords(filtered.filter(isDeleteRecommended));
-    const norm = sortWords(filtered);
+    const norm = sortWords(filtered.filter(w => !isDeleteRecommended(w)));
 
     $('word-count').textContent = `총 ${words.length}개`;
     $('recommended-count').textContent = `${words.filter(isDeleteRecommended).length}개`;
-
     $('recommended-list').innerHTML = rec.length
       ? rec.map(w => wordItemHTML(w, true)).join('')
       : `<li class="recommended-empty">${q ? '검색 결과가 없습니다.' : '아직 삭제 추천 대상이 없습니다.<br>단어 시험을 통해 충분히 익힌 단어가 생기면<br>이곳에 자동으로 표시됩니다.'}</li>`;
 
-    const emptyMsg = q
-      ? '검색 결과가 없습니다.'
-      : (!words.length ? '저장된 단어가 없습니다. 단어를 추가해보세요!' : '표시할 단어가 없습니다.');
-
-    $('word-list').innerHTML = norm.length
-      ? norm.map(w => wordItemHTML(w)).join('')
-      : `<li style="text-align:center;color:#999;padding:20px;line-height:1.6">${emptyMsg}</li>`;
+    const emptyMsg = q ? '검색 결과가 없습니다.' : (!words.length ? '저장된 단어가 없습니다. 단어를 추가해보세요!' : '모든 단어가 삭제 추천 기준을 충족했습니다.');
+    $('word-list').innerHTML = norm.length ? norm.map(w => wordItemHTML(w)).join('') : `<li style="text-align:center;color:#999;padding:20px;line-height:1.6">${emptyMsg}</li>`;
   }
 
-  function localDateKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-
+  // 하루 학습 상태 관리
   function loadDailyState() {
-    try {
-      let s = JSON.parse(localStorage.getItem(DAILY_KEY));
-
-      if (!s) {
-        const old = JSON.parse(localStorage.getItem('dailyStudyProgressV1'));
-        if (old?.date === localDateKey()) {
-          s = {
-            ...old,
-            completedIds: old.learnedIds || [],
-            batchComplete: !!old.completed,
-            completed: false
-          };
-        }
-      }
-
-      if (!s || s.date !== localDateKey()) return null;
-
-      return {
-        ...s,
-        ids: Array.isArray(s.ids) ? s.ids : [],
-        queueIds: Array.isArray(s.queueIds) ? s.queueIds : [],
-        wrongIds: Array.isArray(s.wrongIds) ? s.wrongIds : [],
-        completedIds: Array.isArray(s.completedIds)
-          ? s.completedIds
-          : (Array.isArray(s.learnedIds) ? s.learnedIds : []),
-        stage: Number(s.stage) || 1,
-        index: Number(s.index) || 0,
-        round: Number(s.round) || 1,
-        batchComplete: !!s.batchComplete,
-        completed: !!s.completed
-      };
-    } catch {
-      return null;
-    }
+    const s = store.get(DAILY_KEY, null);
+    if (!s || s.date !== localDateKey()) return null;
+    return {
+      ...s,
+      ids: Array.isArray(s.ids) ? s.ids : [],
+      queueIds: Array.isArray(s.queueIds) ? s.queueIds : [],
+      wrongIds: Array.isArray(s.wrongIds) ? s.wrongIds : [],
+      completedIds: Array.isArray(s.completedIds) ? s.completedIds : [],
+      stage: Number(s.stage) || 1, index: Number(s.index) || 0, round: Number(s.round) || 1,
+      batchComplete: !!s.batchComplete, completed: false
+    };
   }
 
-  const saveDailyState = () => {
-    if (dailyState) localStorage.setItem(DAILY_KEY, JSON.stringify(dailyState));
-  };
-
+  const saveDailyState = () => dailyState && store.set(DAILY_KEY, dailyState);
   const getDailyRemainingWords = () => {
     const done = new Set(dailyState?.completedIds || []);
     return words.filter(w => !done.has(w.id));
   };
 
+  // 시험 모드 메뉴 & 공통 퀴즈 UI
   function renderTestMenu() {
     spellingQuiz.active = randomQuiz.active = false;
     stopSpeech();
 
-    let dailyDesc = '오늘의 취약 단어를 최대 20개씩 묶어 단계별로 학습합니다.';
-    let dailyBtn = '하루 학습 시작하기';
-
+    let dailyDesc = '오늘의 취약 단어를 최대 20개씩 묶어 단계별로 학습합니다.', dailyBtn = '하루 학습 시작하기';
     if (dailyState?.date === localDateKey()) {
-      const rem = getDailyRemainingWords().length;
-      const learned = dailyState.completedIds.length;
-
-      if (dailyState.completed || (!rem && dailyState.batchComplete)) {
+      const rem = getDailyRemainingWords().length, learned = dailyState.completedIds.length;
+      if (!rem && dailyState.batchComplete) {
         dailyDesc = `오늘 단어장 전체 ${learned}개 단어를 한 번 이상 학습했습니다. 새 묶음으로 반복 학습할 수 있습니다.`;
         dailyBtn = '새 묶음 학습하기';
       } else if (dailyState.batchComplete) {
@@ -1028,7 +826,7 @@
       <div class="quiz-top-bar">
         <span style="color:#888;font-size:14px">${escapeHtml(modeLabel)} · 문제 ${pos}/${total}</span>
         <label class="tts-inline-toggle">
-          <input type="checkbox" id="quiz-auto-tts" ${AUTO_TTS ? 'checked' : ''} onchange="updateAutoTTS(this.checked)">
+          <input type="checkbox" id="quiz-auto-tts" ${cfg.autoTTS ? 'checked' : ''} onchange="updateAutoTTS(this.checked)">
           <span>🔊 자동 발음</span>
         </label>
       </div>
@@ -1050,13 +848,47 @@
     $('btn-speak-word').onclick = () => speakEnglish(word.english);
     $('active-quiz-form').onsubmit = onSubmit;
     $('answer-input').focus();
-
-    if (AUTO_TTS) speakEnglish(word.english);
+    if (cfg.autoTTS) speakEnglish(word.english);
   }
 
-  function renderSpellingQuestion(word, pos, total) {
+  function startQuiz(state, showFn) {
+    if (!words.length) return void ($('test-container').innerHTML = '<p style="color:#666">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>');
+    Object.assign(state, { list: shuffle(words.map(w => w.id)), index: 0, active: true, locked: false });
+    showFn();
+  }
+
+  function getNextQuizWord(state) {
+    if (!state.active) return null;
+    state.list = state.list.filter(id => words.some(w => w.id === id));
+    if (!words.length) { state.active = false; renderTestMenu(); return null; }
+    if (state.index >= state.list.length) { state.list = shuffle(words.map(w => w.id)); state.index = 0; }
+    return words.find(w => w.id === state.list[state.index]);
+  }
+
+  // 무한 랜덤 & 스펠링 시험
+  const showInfiniteQuestion = () => {
+    const word = getNextQuizWord(randomQuiz);
+    if (word) renderQuizQuestion(word, randomQuiz.index + 1, randomQuiz.list.length, '무한 랜덤 시험', checkInfiniteAnswer);
+  };
+
+  function checkInfiniteAnswer(e) {
+    e.preventDefault();
+    if (randomQuiz.locked) return;
+    randomQuiz.locked = true;
+    const wordId = randomQuiz.list[randomQuiz.index], target = words.find(w => w.id === wordId);
+    if (!target) { randomQuiz.locked = false; randomQuiz.index++; return showInfiniteQuestion(); }
+
+    const ok = $('answer-input').value.trim() === target.korean;
+    updateWordStats(wordId, ok);
+    showAnswerFeedback(ok, target.korean);
+    setTimeout(() => { randomQuiz.index++; randomQuiz.locked = false; showInfiniteQuestion(); }, ok ? 850 : 1700);
+  }
+
+  function showSpellingQuestion() {
+    const word = getNextQuizWord(spellingQuiz);
+    if (!word) return;
     $('test-container').innerHTML = `
-      <p style="margin-bottom:10px;color:#888">영어 스펠링 시험 · 문제 ${pos}/${total}</p>
+      <p style="margin-bottom:10px;color:#888">영어 스펠링 시험 · 문제 ${spellingQuiz.index + 1}/${spellingQuiz.list.length}</p>
       <div class="quiz-card">
         <div class="small-note" style="margin-bottom:10px">다음 뜻에 해당하는 영어 단어를 입력하세요.</div>
         <div class="quiz-word">${escapeHtml(word.korean)}</div>
@@ -1069,274 +901,91 @@
       </div>
       <button class="secondary-btn" onclick="renderTestMenu()">시험 모드로 돌아가기</button>`;
 
-    $('btn-spelling-hint').onclick = () => {
-      speakEnglish(word.english);
-      $('answer-input').focus();
-    };
-
+    $('btn-spelling-hint').onclick = () => { speakEnglish(word.english); $('answer-input').focus(); };
     $('active-quiz-form').onsubmit = checkSpellingAnswer;
     $('answer-input').focus();
-  }
-
-  function startQuiz(state, showFn) {
-    if (!words.length) {
-      return void ($('test-container').innerHTML = '<p style="color:#666">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>');
-    }
-
-    Object.assign(state, {
-      list: shuffle(words.map(w => w.id)),
-      index: 0,
-      active: true,
-      locked: false
-    });
-
-    showFn();
-  }
-
-  function getNextQuizWord(state) {
-    if (!state.active) return null;
-
-    state.list = state.list.filter(id => words.some(w => w.id === id));
-
-    if (!words.length) {
-      state.active = false;
-      renderTestMenu();
-      return null;
-    }
-
-    if (state.index >= state.list.length) {
-      state.list = shuffle(words.map(w => w.id));
-      state.index = 0;
-    }
-
-    return words.find(w => w.id === state.list[state.index]);
-  }
-
-  function showInfiniteQuestion() {
-    const word = getNextQuizWord(randomQuiz);
-    if (word) {
-      renderQuizQuestion(word, randomQuiz.index + 1, randomQuiz.list.length, '무한 랜덤 시험', checkInfiniteAnswer);
-    }
-  }
-
-  function checkInfiniteAnswer(e) {
-    e.preventDefault();
-    if (randomQuiz.locked) return;
-
-    randomQuiz.locked = true;
-
-    const wordId = randomQuiz.list[randomQuiz.index];
-    const target = words.find(w => w.id === wordId);
-
-    if (!target) {
-      randomQuiz.locked = false;
-      randomQuiz.index++;
-      return showInfiniteQuestion();
-    }
-
-    const correct = $('answer-input').value.trim() === target.korean;
-    updateWordStats(wordId, correct);
-    showAnswerFeedback(correct, target.korean);
-
-    setTimeout(() => {
-      randomQuiz.index++;
-      randomQuiz.locked = false;
-      showInfiniteQuestion();
-    }, correct ? 850 : 1700);
-  }
-
-  function showSpellingQuestion() {
-    const word = getNextQuizWord(spellingQuiz);
-    if (word) {
-      renderSpellingQuestion(word, spellingQuiz.index + 1, spellingQuiz.list.length);
-    }
   }
 
   function checkSpellingAnswer(e) {
     e.preventDefault();
     if (!spellingQuiz.active || spellingQuiz.locked) return;
-
     spellingQuiz.locked = true;
+    const wordId = spellingQuiz.list[spellingQuiz.index], target = words.find(w => w.id === wordId);
+    if (!target) { spellingQuiz.locked = false; spellingQuiz.index++; return showSpellingQuestion(); }
 
-    const wordId = spellingQuiz.list[spellingQuiz.index];
-    const target = words.find(w => w.id === wordId);
-
-    if (!target) {
-      spellingQuiz.locked = false;
-      spellingQuiz.index++;
-      return showSpellingQuestion();
-    }
-
-    const correct = $('answer-input').value.trim().toLowerCase() === target.english.trim().toLowerCase();
-
-    if (correct && !target.spellingPassed) {
+    const ok = $('answer-input').value.trim().toLowerCase() === target.english.trim().toLowerCase();
+    if (ok && !target.spellingPassed) {
       words = words.map(w => w.id === wordId ? { ...w, spellingPassed: true } : w);
-      saveWords();
-      renderWordList();
+      saveWords(); renderWordList();
     }
-
-    showAnswerFeedback(correct, target.english);
-
+    showAnswerFeedback(ok, target.english);
     setTimeout(() => {
       if (!spellingQuiz.active) return;
-      spellingQuiz.index++;
-      spellingQuiz.locked = false;
-      showSpellingQuestion();
-    }, correct ? 850 : 1700);
+      spellingQuiz.index++; spellingQuiz.locked = false; showSpellingQuestion();
+    }, ok ? 850 : 1700);
   }
 
   function updateWordStats(id, ok) {
-    words = words.map(w => w.id === id
-      ? { ...w, testedCount: w.testedCount + 1, correctCount: w.correctCount + (ok ? 1 : 0) }
-      : w
-    );
-
+    words = words.map(w => w.id === id ? { ...w, testedCount: w.testedCount + 1, correctCount: w.correctCount + (ok ? 1 : 0) } : w);
     saveWords();
   }
 
   function showAnswerFeedback(ok, answer) {
     if ($('answer-input')) $('answer-input').disabled = true;
     $('active-quiz-form')?.querySelectorAll('button').forEach(b => b.disabled = true);
-
     if ($('result-msg')) {
       $('result-msg').className = 'result-message ' + (ok ? 'correct' : 'wrong');
       $('result-msg').textContent = ok ? '⭕ 정답입니다!' : `❌ 틀렸습니다. (정답: ${answer})`;
     }
   }
 
-  // 하루 학습 시작
+  // 하루 학습 로직
   function startDailyStudy() {
-    if (!words.length) {
-      return void ($('test-container').innerHTML = '<p style="color:#666">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>');
-    }
-
+    if (!words.length) return void ($('test-container').innerHTML = '<p style="color:#666">시험을 볼 단어가 없습니다. 먼저 단어를 추가해주세요!</p>');
     if (!dailyState || dailyState.date !== localDateKey()) {
-      dailyState = {
-        date: localDateKey(),
-        ids: [],
-        completedIds: [],
-        stage: 1,
-        index: 0,
-        queueIds: [],
-        wrongIds: [],
-        round: 1,
-        batchComplete: false,
-        completed: false
-      };
-
-      saveDailyState();
+      dailyState = { date: localDateKey(), ids: [], completedIds: [], stage: 1, index: 0, queueIds: [], wrongIds: [], round: 1, batchComplete: false };
       return startNextDailySet();
     }
-
-    // 예전에 저장된 '오늘 학습 완료' 상태도 새 묶음으로 이어지게 함
-    if (dailyState.completed) {
-      return startNextDailySet();
-    }
-
     if (dailyState.batchComplete) return startNextDailySet();
 
     const valid = new Set(words.map(w => w.id));
-    ['ids', 'queueIds', 'wrongIds', 'completedIds'].forEach(k => {
-      dailyState[k] = dailyState[k].filter(id => valid.has(id));
-    });
-
-    if (!dailyState.ids.length) {
-      dailyState.batchComplete = true;
-      saveDailyState();
-      return startNextDailySet();
-    }
-
+    ['ids', 'queueIds', 'wrongIds', 'completedIds'].forEach(k => dailyState[k] = dailyState[k].filter(id => valid.has(id)));
+    if (!dailyState.ids.length) { dailyState.batchComplete = true; return startNextDailySet(); }
     if (dailyState.index >= dailyState.queueIds.length) {
       advanceDailyStage();
       if (dailyState.batchComplete) return renderDailyComplete();
     }
-
-    saveDailyState();
-    showDailyQuestion();
+    saveDailyState(); showDailyQuestion();
   }
 
-  // 다음 묶음 생성
   function startNextDailySet() {
     if (!dailyState || !words.length) return;
-
-    const remaining = [...getDailyRemainingWords()]
-      .sort((a, b) =>
-        getWordRate(a) - getWordRate(b) ||
-        a.testedCount - b.testedCount
-      );
-
+    const remaining = [...getDailyRemainingWords()].sort((a, b) => getWordRate(a) - getWordRate(b) || a.testedCount - b.testedCount);
     const targetSize = Math.min(20, words.length);
-
-    let selected = [];
-
-    // 아직 학습하지 않은 단어가 있다면 먼저 배정
-    if (remaining.length > 0) {
-      selected = remaining.slice(0, targetSize);
-    }
-
+    const selected = remaining.slice(0, targetSize);
     const selectedIds = new Set(selected.map(w => w.id));
 
-    // 남은 단어가 부족하거나 이미 전부 학습했다면
-    // 기존에 학습한 단어도 섞어서 세트 크기를 채움
     if (selected.length < targetSize) {
-      const extras = shuffle(
-        words.filter(w => !selectedIds.has(w.id))
-      );
-
-      selected.push(...extras.slice(0, targetSize - selected.length));
+      selected.push(...shuffle(words.filter(w => !selectedIds.has(w.id))).slice(0, targetSize - selected.length));
     }
+    const idList = (selected.length ? selected : shuffle(words).slice(0, targetSize)).map(w => w.id);
 
-    // 혹시 선택된 단어가 없다면 전체 단어에서 새로 구성
-    if (!selected.length) {
-      selected = shuffle(words).slice(0, targetSize);
-    }
-
-    const selectedIdList = selected.map(w => w.id);
-
-    Object.assign(dailyState, {
-      ids: selectedIdList,
-      stage: 1,
-      index: 0,
-      queueIds: shuffle(selectedIdList),
-      wrongIds: [],
-      round: 1,
-      batchComplete: false,
-      completed: false
-    });
-
-    saveDailyState();
-    showDailyQuestion();
+    Object.assign(dailyState, { ids: idList, stage: 1, index: 0, queueIds: shuffle(idList), wrongIds: [], round: 1, batchComplete: false });
+    saveDailyState(); showDailyQuestion();
   }
 
-  const dailyStageName = s => [
-    '1단계 · 전체 학습',
-    '2단계 · 오답 복습',
-    '3단계 · 최종 확인'
-  ][s - 1];
+  const dailyStageName = s => ['1단계 · 전체 학습', '2단계 · 오답 복습', '3단계 · 최종 확인'][s - 1];
 
   function showDailyQuestion() {
-    if (!dailyState || dailyState.batchComplete) {
-      return renderDailyComplete();
-    }
-
+    if (!dailyState || dailyState.batchComplete) return renderDailyComplete();
     while (dailyState.index >= dailyState.queueIds.length) {
       advanceDailyStage();
-
-      if (dailyState.batchComplete) {
-        return renderDailyComplete();
-      }
+      if (dailyState.batchComplete) return renderDailyComplete();
     }
-
     const word = words.find(w => w.id === dailyState.queueIds[dailyState.index]);
-
-    if (!word) {
-      dailyState.queueIds.splice(dailyState.index, 1);
-      saveDailyState();
-      return showDailyQuestion();
-    }
+    if (!word) { dailyState.queueIds.splice(dailyState.index, 1); saveDailyState(); return showDailyQuestion(); }
 
     const qLen = Math.max(1, dailyState.queueIds.length);
-
     const header = `
       <div style="text-align:left;margin-bottom:15px">
         <div class="stage-label">${dailyStageName(dailyState.stage)} · ${dailyState.round}회차</div>
@@ -1344,139 +993,64 @@
         <div class="progress-line"><div class="progress-fill" style="width:${Math.round((dailyState.index / qLen) * 100)}%"></div></div>
         <div class="small-note">현재 단계 ${Math.min(dailyState.index, dailyState.queueIds.length)} / ${dailyState.queueIds.length}문제</div>
       </div>`;
-
-    renderQuizQuestion(
-      word,
-      dailyState.index + 1,
-      dailyState.queueIds.length,
-      dailyStageName(dailyState.stage),
-      checkDailyAnswer,
-      header,
-      false
-    );
+    renderQuizQuestion(word, dailyState.index + 1, dailyState.queueIds.length, dailyStageName(dailyState.stage), checkDailyAnswer, header, false);
   }
 
   function checkDailyAnswer(e) {
     e.preventDefault();
     if (dailyQuizLocked) return;
-
     dailyQuizLocked = true;
 
-    const id = dailyState.queueIds[dailyState.index];
-    const target = words.find(w => w.id === id);
-
-    if (!target) {
-      dailyQuizLocked = false;
-      dailyState.queueIds.splice(dailyState.index, 1);
-      saveDailyState();
-      return showDailyQuestion();
-    }
+    const id = dailyState.queueIds[dailyState.index], target = words.find(w => w.id === id);
+    if (!target) { dailyQuizLocked = false; dailyState.queueIds.splice(dailyState.index, 1); saveDailyState(); return showDailyQuestion(); }
 
     const ok = $('answer-input').value.trim() === target.korean;
     updateWordStats(id, ok);
-
     if (!ok) dailyState.wrongIds.push(id);
-
-    dailyState.index++;
-    saveDailyState();
-    showAnswerFeedback(ok, target.korean);
+    dailyState.index++; saveDailyState(); showAnswerFeedback(ok, target.korean);
 
     setTimeout(() => {
       dailyQuizLocked = false;
-
-      if (dailyState.index >= dailyState.queueIds.length) {
-        advanceDailyStage();
-      }
-
+      if (dailyState.index >= dailyState.queueIds.length) advanceDailyStage();
       saveDailyState();
-
-      dailyState.batchComplete
-        ? renderDailyComplete()
-        : showDailyQuestion();
+      dailyState.batchComplete ? renderDailyComplete() : showDailyQuestion();
     }, ok ? 850 : 1700);
   }
 
   function advanceDailyStage() {
     if (!dailyState || dailyState.batchComplete) return;
-
-    const missed = [...new Set(dailyState.wrongIds)]
-      .filter(id => dailyState.ids.includes(id));
+    const missed = [...new Set(dailyState.wrongIds)].filter(id => dailyState.ids.includes(id));
 
     if (missed.length) {
-      if (dailyState.stage === 1) {
-        dailyState.stage = 2;
-        dailyState.round = 1;
-      } else {
-        dailyState.round++;
-      }
-
+      dailyState.stage === 1 ? (dailyState.stage = 2, dailyState.round = 1) : dailyState.round++;
       dailyState.queueIds = shuffle(missed);
     } else if (dailyState.stage < 3) {
-      dailyState.stage = 3;
-      dailyState.queueIds = shuffle(dailyState.ids);
-      dailyState.round = 1;
+      dailyState.stage = 3; dailyState.queueIds = shuffle(dailyState.ids); dailyState.round = 1;
     } else {
-      dailyState.completedIds = [
-        ...new Set([...dailyState.completedIds, ...dailyState.ids])
-      ];
-
-      dailyState.batchComplete = true;
-      dailyState.queueIds = [];
-
-      // 전체 단어를 한 번씩 학습했더라도 새 묶음을 만들 수 있도록
-      // completed 상태로 학습을 잠그지 않음
-      dailyState.completed = false;
+      dailyState.completedIds = [...new Set([...dailyState.completedIds, ...dailyState.ids])];
+      dailyState.batchComplete = true; dailyState.queueIds = [];
     }
-
-    dailyState.wrongIds = [];
-    dailyState.index = 0;
-    saveDailyState();
+    dailyState.wrongIds = []; dailyState.index = 0; saveDailyState();
   }
 
   function renderDailyComplete() {
     if (!dailyState) return;
-
     const rem = getDailyRemainingWords().length;
-    const total = words.length;
-    const learned = dailyState.completedIds.length;
-
     $('test-container').innerHTML = `
       <div class="quiz-card">
         <h2 style="color:#2c3e50">🎉 ${dailyState.ids.length}개 단어 묶음 완료!</h2>
         <p style="margin-top:14px;color:#666;line-height:1.7">
           이번 묶음의 모든 단어를 최종 확인 단계까지 맞혔습니다.<br>
-          오늘 누적 학습: ${learned}개 / 전체 ${total}개<br>
-          ${rem > 0
-            ? `아직 학습하지 않은 단어: ${rem}개`
-            : '오늘 단어장에 있는 모든 단어를 한 번씩 학습했습니다.'}
-          <br><br>
-          ${rem > 0
-            ? '다음 묶음에서는 아직 학습하지 않은 단어가 우선 출제됩니다.'
-            : '새 묶음을 시작하면 기존 단어들도 다시 출제됩니다.'}
+          오늘 누적 학습: ${dailyState.completedIds.length}개 / 전체 ${words.length}개<br>
+          ${rem > 0 ? `아직 학습하지 않은 단어: ${rem}개<br><br>다음 묶음에서는 아직 학습하지 않은 단어가 우선 출제됩니다.` : '오늘 단어장에 있는 모든 단어를 한 번씩 학습했습니다.<br><br>새 묶음을 시작하면 기존 단어들도 다시 출제됩니다.'}
         </p>
         <button class="btn-submit" style="margin-top:20px" onclick="startNextDailySet()">다음 묶음 학습하기</button><br>
         <button class="secondary-btn" onclick="renderTestMenu()">시험 모드로 돌아가기</button>
       </div>`;
   }
 
-  function renderDailyAllComplete() {
-    // 이전 버전에서 호출하던 완료 화면도 새 묶음 시작이 가능하도록 처리
-    $('test-container').innerHTML = `
-      <div class="quiz-card">
-        <h2 style="color:#2c3e50">🏆 오늘의 단어를 모두 학습했어요!</h2>
-        <p style="margin-top:14px;color:#666;line-height:1.7">
-          오늘 학습한 단어를 다시 복습할 수 있습니다.
-        </p>
-        <button class="btn-submit" style="margin-top:20px" onclick="startNextDailySet()">새 묶음 학습하기</button><br>
-        <button class="secondary-btn" onclick="renderTestMenu()">시험 모드로 돌아가기</button>
-      </div>`;
-  }
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .catch(e => console.error("앱 오프라인 설정 실패:", e));
-    });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
   }
 </script>
 </body>
