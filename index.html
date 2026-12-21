@@ -1816,6 +1816,13 @@ button:active:not(:disabled) {
     renderDashboard();
   }
 
+  function syncDashboardVisibility() {
+    const panel = $('reward-dashboard');
+    const testTab = $('tab-test');
+    if (!panel || !testTab) return;
+    panel.style.display = testTab.classList.contains('active') ? 'none' : '';
+  }
+
   function renderDashboard() {
     const panel = $('reward-dashboard');
     if (!panel) return;
@@ -1868,6 +1875,8 @@ button:active:not(:disabled) {
       data.vibration = e.target.checked;
       save();
     };
+
+    syncDashboardVisibility();
   }
 
   // 대시보드와 스타일 추가
@@ -1958,6 +1967,22 @@ button:active:not(:disabled) {
     panel.id = 'reward-dashboard';
     nav.parentNode.insertBefore(panel, nav);
     renderDashboard();
+  }
+
+  if (typeof window.switchTab === 'function') {
+    const originalSwitchTab = window.switchTab;
+    window.switchTab = function(tab) {
+      originalSwitchTab.apply(this, arguments);
+      syncDashboardVisibility();
+    };
+  }
+
+  if (typeof window.openSubPage === 'function') {
+    const originalOpenSubPage = window.openSubPage;
+    window.openSubPage = function(page) {
+      originalOpenSubPage.apply(this, arguments);
+      syncDashboardVisibility();
+    };
   }
 
   // 기존 정답/오답 처리 함수에 보상 기능 연결
