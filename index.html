@@ -1627,9 +1627,15 @@ button:active:not(:disabled) {
   'use strict';
 
   const STORAGE_KEY = 'wordListRewardSystem_v1';
+  const MS_PER_DAY = 864e5;
   const today = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const dayIndex = key => {
+    if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+    const [y, m, d] = key.split('-').map(Number);
+    return Math.floor(Date.UTC(y, m - 1, d) / MS_PER_DAY);
   };
 
   function loadData() {
@@ -1641,6 +1647,10 @@ button:active:not(:disabled) {
   }
 
   const saved = loadData();
+  const curDayIdx = dayIndex(today());
+  const lastStudyIdx = dayIndex(saved.lastStudyDate);
+  const gapDays = (curDayIdx !== null && lastStudyIdx !== null) ? (curDayIdx - lastStudyIdx) : null;
+  const validStudyDays = (gapDays === null || gapDays > 1) ? 0 : (Number(saved.studyDays) || 0);
 
   const data = {
     xp: saved.xp || 0,
@@ -1651,6 +1661,8 @@ button:active:not(:disabled) {
     dailyCorrect: saved.today === today() ? (saved.dailyCorrect || 0) : 0,
     dailyAnswered: saved.today === today() ? (saved.dailyAnswered || 0) : 0,
     dailyComplete: saved.today === today() ? !!saved.dailyComplete : false,
+    studyDays: validStudyDays,
+    lastStudyDate: validStudyDays > 0 ? saved.lastStudyDate : null,
     badges: saved.badges || {},
     sound: saved.sound !== false,
     vibration: saved.vibration !== false
@@ -1776,6 +1788,29 @@ button:active:not(:disabled) {
     frame();
   }
 
+  function recordDailyStudyStreak() {
+    const tKey = today();
+    const tIdx = dayIndex(tKey);
+    const lIdx = dayIndex(data.lastStudyDate);
+
+    if (data.lastStudyDate === tKey) return false;
+
+    if (tIdx !== null && lIdx !== null && (tIdx - lIdx) === 1) {
+      data.studyDays = (data.studyDays || 0) + 1;
+    } else {
+      data.studyDays = 1;
+    }
+    data.lastStudyDate = tKey;
+    return true;
+  }
+
+  function flameTierClass(days) {
+    if (days <= 0) return 'flame-0';
+    if (days < 3) return 'flame-1';
+    if (days < 7) return 'flame-2';
+    return 'flame-3';
+  }
+
   function updateReward(correct) {
     data.dailyAnswered++;
 
@@ -1828,108 +1863,111 @@ button:active:not(:disabled) {
     if (!panel) return;
 
     const percent = nextLevelProgress();
+    const days = data.studyDays || 0;
+    const tierClass = flameTierClass(days);
 
     panel.innerHTML = `
-      <div class="reward-top">
-        <div>
-          <div class="reward-caption">MY STUDY LEVEL</div>
-          <div class="reward-level">Lv. ${level()}</div>
-        </div>
-        <div class="reward-xp">${data.xp} XP</div>
-      </div>
-
-      <div class="reward-progress">
-        <div style="width:${percent}%"></div>
-      </div>
-      <div class="reward-caption">다음 레벨까지 ${100 - percent} XP</div>
-
-      <div class="reward-stats">
-        <div><strong>${data.dailyCorrect}</strong><span>오늘 정답</span></div>
-        <div><strong>${data.dailyAnswered ? Math.round(data.dailyCorrect / data.dailyAnswered * 100) : 0}%</strong><span>오늘 정답률</span></div>
-        <div><strong>${data.bestStreak}</strong><span>최고 콤보</span></div>
-      </div>
-
-      <div class="reward-combo">
-        ${data.streak >= 2 ? `🔥 ${data.streak} COMBO` : '정답을 맞혀 콤보를 쌓아보세요'}
-      </div>
-
-      <div class="reward-badges">
-        <span class="${data.badges.first ? 'earned' : ''}">🏅 첫 정답</span>
-        <span class="${data.badges.streak10 ? 'earned' : ''}">🔥 10연속</span>
-        <span class="${data.badges.hundred ? 'earned' : ''}">💯 100개 정답</span>
-        <span class="${data.badges.daily ? 'earned' : ''}">🎯 하루 학습 완료</span>
-      </div>
-
-      <div class="reward-settings">
-        <label><input type="checkbox" id="reward-sound" ${data.sound ? 'checked' : ''}> 효과음</label>
-        <label><input type="checkbox" id="reward-vibration" ${data.vibration ? 'checked' : ''}> 진동</label>
+      <div class="mini-reward-row">
+        <span class="mini-lv">Lv.${level()}</span>
+        <div class="mini-bar"><div style="width:${percent}%"></div></div>
+        <span class="mini-xp">${percent}/100</span>
+        <span class="mini-streak ${tierClass}" title="하루 학습 연속 일수">
+          <span class="flame-icon">🔥</span><span>${days}일</span>
+        </span>
       </div>
     `;
-
-    $('reward-sound').onchange = e => {
-      data.sound = e.target.checked;
-      save();
-    };
-
-    $('reward-vibration').onchange = e => {
-      data.vibration = e.target.checked;
-      save();
-    };
 
     syncDashboardVisibility();
   }
 
-  // 대시보드와 스타일 추가
+  // 축소된 레벨창 + 연속학습 불꽃 스타일 추가
   const style = document.createElement('style');
   style.textContent = `
     #reward-dashboard {
       background:#f8fbff;
       border:1px solid #dce8f5;
-      border-radius:12px;
-      padding:15px;
-      margin-bottom:18px;
+      border-radius:10px;
+      padding:8px 12px;
+      margin-bottom:14px;
       color:#34495e;
     }
-    .reward-top,.reward-stats {
+    .mini-reward-row {
       display:flex;
-      justify-content:space-between;
       align-items:center;
-      gap:10px;
+      gap:8px;
     }
-    .reward-caption {font-size:11px;color:#8493a3}
-    .reward-level {font-size:23px;font-weight:800;color:#2878bd}
-    .reward-xp {font-size:14px;font-weight:bold;color:#2878bd}
-    .reward-progress {
-      height:8px;background:#e5edf5;border-radius:10px;
-      overflow:hidden;margin:10px 0 5px;
+    .mini-lv {
+      font-size:13px;
+      font-weight:800;
+      color:#2878bd;
+      white-space:nowrap;
     }
-    .reward-progress div {
-      height:100%;background:#3498db;border-radius:10px;
-      transition:width .3s;
+    .mini-bar {
+      flex:1;
+      height:6px;
+      background:#e5edf5;
+      border-radius:6px;
+      overflow:hidden;
     }
-    .reward-stats {margin-top:15px;text-align:center}
-    .reward-stats div {flex:1}
-    .reward-stats strong {display:block;font-size:19px;color:#2c3e50}
-    .reward-stats span {font-size:11px;color:#8493a3}
-    .reward-combo {
-      text-align:center;margin-top:12px;padding:8px;
-      background:#edf5fc;border-radius:8px;
-      font-size:13px;font-weight:bold;color:#2878bd;
+    .mini-bar div {
+      height:100%;
+      background:#3498db;
+      border-radius:6px;
+      transition:width .25s;
     }
-    .reward-badges {
-      display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;
+    .mini-xp {
+      font-size:11px;
+      color:#7f8c8d;
+      white-space:nowrap;
     }
-    .reward-badges span {
-      background:#edf0f3;color:#9aa3aa;
-      padding:5px 8px;border-radius:20px;font-size:11px;
+    .mini-streak {
+      display:inline-flex;
+      align-items:center;
+      gap:3px;
+      font-size:12px;
+      font-weight:800;
+      padding:2px 7px;
+      border-radius:12px;
+      white-space:nowrap;
+      transition:all .25s ease;
     }
-    .reward-badges span.earned {
-      background:#fff2cc;color:#9b7200;font-weight:bold;
+    .mini-streak .flame-icon {
+      display:inline-block;
+      line-height:1;
+      transition:transform .25s ease, filter .25s ease;
     }
-    .reward-settings {
-      display:flex;gap:18px;margin-top:13px;
-      padding-top:10px;border-top:1px solid #e5edf5;
-      font-size:12px;color:#667788;
+    .mini-streak.flame-0 {
+      background:#edf0f3;
+      color:#888;
+    }
+    .mini-streak.flame-0 .flame-icon {
+      filter:grayscale(100%) opacity(.55);
+      transform:scale(.9);
+    }
+    .mini-streak.flame-1 {
+      background:#fff4e5;
+      color:#e67e22;
+    }
+    .mini-streak.flame-1 .flame-icon {
+      filter:hue-rotate(-8deg) saturate(1.1);
+      transform:scale(1.05);
+    }
+    .mini-streak.flame-2 {
+      background:#ffe8e5;
+      color:#d63031;
+    }
+    .mini-streak.flame-2 .flame-icon {
+      filter:hue-rotate(-18deg) saturate(1.45);
+      transform:scale(1.18);
+    }
+    .mini-streak.flame-3 {
+      background:#f3e8ff;
+      color:#8e44ad;
+      box-shadow:0 0 0 1px rgba(142,68,173,.18);
+    }
+    .mini-streak.flame-3 .flame-icon {
+      filter:hue-rotate(235deg) saturate(1.5) drop-shadow(0 0 3px rgba(155,89,182,.5));
+      transform:scale(1.3);
     }
     #reward-toast {
       position:fixed;left:50%;bottom:25px;
@@ -2004,12 +2042,14 @@ button:active:not(:disabled) {
     console.error('보상 시스템: showAnswerFeedback 함수를 찾을 수 없습니다.');
   }
 
-  // 하루 학습 완료 업적
+  // 하루 학습 완료 업적 및 연속학습일 반영
   if (typeof window.renderDailyComplete === 'function') {
     const originalComplete = window.renderDailyComplete;
 
     window.renderDailyComplete = function() {
       originalComplete.apply(this, arguments);
+
+      const streakIncreased = recordDailyStudyStreak();
 
       if (!data.dailyComplete) {
         data.dailyComplete = true;
@@ -2018,6 +2058,9 @@ button:active:not(:disabled) {
         renderDashboard();
         celebrate(90);
         toast('🎉 오늘의 학습을 완료했어요!');
+      } else if (streakIncreased) {
+        save();
+        renderDashboard();
       }
     };
   }
