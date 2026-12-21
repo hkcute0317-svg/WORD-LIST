@@ -1663,6 +1663,7 @@ button:active:not(:disabled) {
     dailyComplete: saved.today === today() ? !!saved.dailyComplete : false,
     studyDays: validStudyDays,
     lastStudyDate: validStudyDays > 0 ? saved.lastStudyDate : null,
+    dashboardExpanded: !!saved.dashboardExpanded,
     badges: saved.badges || {},
     sound: saved.sound !== false,
     vibration: saved.vibration !== false
@@ -1865,6 +1866,7 @@ button:active:not(:disabled) {
     const percent = nextLevelProgress();
     const days = data.studyDays || 0;
     const tierClass = flameTierClass(days);
+    const expanded = !!data.dashboardExpanded;
 
     panel.innerHTML = `
       <div class="mini-reward-row">
@@ -1874,13 +1876,66 @@ button:active:not(:disabled) {
         <span class="mini-streak ${tierClass}" title="하루 학습 연속 일수">
           <span class="flame-icon">🔥</span><span>${days}일</span>
         </span>
+        <button type="button" class="mini-toggle" id="reward-expand-btn" aria-expanded="${expanded}">${expanded ? '접기 ▲' : '상세 ▼'}</button>
+      </div>
+      <div class="reward-detail" id="reward-detail" ${expanded ? '' : 'hidden'}>
+        <div class="reward-top">
+          <div>
+            <div class="reward-caption">MY STUDY LEVEL</div>
+            <div class="reward-level">Lv. ${level()}</div>
+          </div>
+          <div class="reward-xp">${data.xp} XP</div>
+        </div>
+
+        <div class="reward-progress">
+          <div style="width:${percent}%"></div>
+        </div>
+        <div class="reward-caption">다음 레벨까지 ${100 - percent} XP (정답 시 +10 XP, 100 XP마다 레벨업)</div>
+
+        <div class="reward-stats">
+          <div><strong>${data.dailyCorrect}</strong><span>오늘 정답</span></div>
+          <div><strong>${data.dailyAnswered ? Math.round(data.dailyCorrect / data.dailyAnswered * 100) : 0}%</strong><span>오늘 정답률</span></div>
+          <div><strong>${data.bestStreak}</strong><span>최고 콤보</span></div>
+        </div>
+
+        <div class="reward-combo">
+          ${data.streak >= 2 ? `🔥 ${data.streak} COMBO` : '정답을 맞혀 콤보를 쌓아보세요'}
+        </div>
+
+        <div class="reward-badges">
+          <span class="${data.badges.first ? 'earned' : ''}">🏅 첫 정답</span>
+          <span class="${data.badges.streak10 ? 'earned' : ''}">🔥 10연속</span>
+          <span class="${data.badges.hundred ? 'earned' : ''}">💯 100개 정답</span>
+          <span class="${data.badges.daily ? 'earned' : ''}">🎯 하루 학습 완료</span>
+        </div>
+
+        <div class="reward-settings">
+          <label><input type="checkbox" id="reward-sound" ${data.sound ? 'checked' : ''}> 효과음</label>
+          <label><input type="checkbox" id="reward-vibration" ${data.vibration ? 'checked' : ''}> 진동</label>
+        </div>
       </div>
     `;
+
+    $('reward-expand-btn').onclick = () => {
+      data.dashboardExpanded = !data.dashboardExpanded;
+      save();
+      renderDashboard();
+    };
+
+    $('reward-sound').onchange = e => {
+      data.sound = e.target.checked;
+      save();
+    };
+
+    $('reward-vibration').onchange = e => {
+      data.vibration = e.target.checked;
+      save();
+    };
 
     syncDashboardVisibility();
   }
 
-  // 축소된 레벨창 + 연속학습 불꽃 스타일 추가
+  // 축소된 레벨창 + 연속학습 불꽃 + 펼침 상세 스타일 추가
   const style = document.createElement('style');
   style.textContent = `
     #reward-dashboard {
@@ -1968,6 +2023,69 @@ button:active:not(:disabled) {
     .mini-streak.flame-3 .flame-icon {
       filter:hue-rotate(235deg) saturate(1.5) drop-shadow(0 0 3px rgba(155,89,182,.5));
       transform:scale(1.3);
+    }
+    .mini-toggle {
+      border:1px solid #d5e3f2;
+      background:#fff;
+      color:#2878bd;
+      padding:3px 8px;
+      border-radius:6px;
+      font-size:11px;
+      font-weight:bold;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .mini-toggle:hover {
+      background:#edf5fc;
+    }
+    .reward-detail[hidden] {
+      display:none;
+    }
+    .reward-detail {
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid #e5edf5;
+    }
+    .reward-top,.reward-stats {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .reward-caption {font-size:11px;color:#8493a3}
+    .reward-level {font-size:23px;font-weight:800;color:#2878bd}
+    .reward-xp {font-size:14px;font-weight:bold;color:#2878bd}
+    .reward-progress {
+      height:8px;background:#e5edf5;border-radius:10px;
+      overflow:hidden;margin:10px 0 5px;
+    }
+    .reward-progress div {
+      height:100%;background:#3498db;border-radius:10px;
+      transition:width .3s;
+    }
+    .reward-stats {margin-top:15px;text-align:center}
+    .reward-stats div {flex:1}
+    .reward-stats strong {display:block;font-size:19px;color:#2c3e50}
+    .reward-stats span {font-size:11px;color:#8493a3}
+    .reward-combo {
+      text-align:center;margin-top:12px;padding:8px;
+      background:#edf5fc;border-radius:8px;
+      font-size:13px;font-weight:bold;color:#2878bd;
+    }
+    .reward-badges {
+      display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;
+    }
+    .reward-badges span {
+      background:#edf0f3;color:#9aa3aa;
+      padding:5px 8px;border-radius:20px;font-size:11px;
+    }
+    .reward-badges span.earned {
+      background:#fff2cc;color:#9b7200;font-weight:bold;
+    }
+    .reward-settings {
+      display:flex;gap:18px;margin-top:13px;
+      padding-top:10px;border-top:1px solid #e5edf5;
+      font-size:12px;color:#667788;
     }
     #reward-toast {
       position:fixed;left:50%;bottom:25px;
